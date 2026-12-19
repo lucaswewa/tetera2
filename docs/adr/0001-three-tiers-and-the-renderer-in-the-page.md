@@ -33,7 +33,16 @@
 - **One renderer, hosted one way,** and one DOM: HTML floats over the 3D, `backdrop-filter` works, labels stay with their geometry, and nothing forwards input or relies on transparency.
 - **The data is copied into the page.** It never shares GPU memory with the core's compute, so the data plane needs a good streaming path (ADR-0002). The browser needs that path anyway, and the desktop uses it over loopback.
 - **WebGPU is a precondition.** wgpu's WebGL2 fallback has no compute shaders, so there is none. The first spike answers whether WebView2 has WebGPU, on an NVIDIA machine and on an Intel integrated GPU, with the limits that matter (the largest buffer, storage binding and 3D texture), and whether OffscreenCanvas works in a worker. The scaffold's viewport probes this and shows it in the status panel.
-  - **First answer, 2026-12-18,** on the owner's NVIDIA (Lovelace) machine: WebView2 (Edge 159) has WebGPU, with a largest buffer of 2,048 MiB, a largest storage binding of 2,047 MiB and 3D textures up to 2,048 a side. A worker has WebGPU too, and an OffscreenCanvas there gives a `webgpu` context. An Intel integrated GPU is still to test.
+  - **First answer, 2026-12-18,** on the owner's NVIDIA (Lovelace) machine: WebView2 (Edge 159) has WebGPU, with a largest buffer of 2,048 MiB, a largest storage binding of 2,047 MiB and 3D textures up to 2,048 a side. A worker has WebGPU too, and an OffscreenCanvas there gives a `webgpu` context.
+  - **Second answer, 2026-12-18,** on the same machine's Intel integrated GPU, a UHD Graphics 770 (Gen12 LP, driver 32.0.101.7088). The answer is the same in the desktop app (WebView2, Edge 159) and in Edge 159:
+    - **The adapter** is `intel gen-12lp`.
+    - **Its limits are the NVIDIA's:** a largest buffer of 2,048 MiB, a largest storage binding of 2,047 MiB and 3D textures up to 2,048 a side. Chromium buckets the limits it gives a page, so these are what a page may use, not what each GPU has.
+    - **A worker** has WebGPU, an OffscreenCanvas there gives a `webgpu` context, and a clear draws on it.
+  - **The page doesn't choose the GPU.** WebGPU gets the adapter that the browser's GPU process runs on, so the viewport's `powerPreference` doesn't pick between two GPUs.
+    - With the GPU process on the NVIDIA, forcing low power (`--use-webgpu-power-preference=force-low-power`) leaves the page with no adapter at all.
+    - With the GPU process on the Intel GPU, the viewport's request for high performance gets the Intel GPU.
+    - To test the Intel GPU on this machine, `--use-adapter-luid=0,<its LUID's low part, from edge://gpu>` moves the GPU process onto it: on Edge's command line, and for WebView2 through `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`.
+    - So on a machine with two GPUs, the renderer draws on the GPU the browser picks for its GPU process, here the NVIDIA by default, not on the one the viewport asks for.
 - **The spikes that follow:** orbit 10 million triangles and 50 million points at 120 Hz, with picking, in WebView2 and in Chrome; stream a 2 GB OME-Zarr volume and a large point cloud, over loopback and over 1 GbE, measuring the time to the first frame and to full resolution.
 
 ## Alternatives considered
