@@ -1,0 +1,18 @@
+# The releases of the other repositories that this commit is built and tested against (ADR-0003).
+#
+# - `cargo xtask pin <name> <version>` changes one, then fetches it.
+# - `cargo xtask fetch` downloads them all, checked against each release's SHA256SUMS.
+#
+# The npm packages, @tetera2/render and @tetera2/protocol, are pinned in web/package.json.
+
+[core]
+# The server: the desktop app's sidecar, and the server bundle's. Its release also carries
+# the control plane's contract, copied into contracts/core/.
+repository = "lucaswewa/tetera2-core"
+# No release yet: until there is one, `cargo xtask dev --core ..\tetera2-core` runs a checkout.
+version = "unreleased"
+
+[devices]
+# The simulator, which the end-to-end tests run beside the core.
+repository = "lucaswewa/tetera2-devices"
+version = "unreleased"

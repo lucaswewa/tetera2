@@ -1,0 +1,8 @@
+node_modules/
+dist/
+coverage/
+# Playwright's results.
+test-results/
+playwright-report/
+# A developer's own settings, such as VITE_TETERA2_CORE_URL.
+.env*.local
