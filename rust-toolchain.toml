@@ -1,0 +1,6 @@
+[toolchain]
+# teta-wot v0.2.0's toolchain. On Windows it is the MSVC one, as Tauri needs: rustup's
+# default host must be `x86_64-pc-windows-msvc` (README.md, Setting up).
+channel = "1.98.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

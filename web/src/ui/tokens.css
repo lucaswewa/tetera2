@@ -1,0 +1,25 @@
+/* The design tokens: colours, type and space. A start; Tetera's ui/ layer (its ADRs 0037 and
+   0038) is the model, if the owner lets its code be reused. */
+:root {
+  color-scheme: light dark;
+
+  --t2-font: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --t2-font-mono: 'Cascadia Mono', Consolas, monospace;
+
+  --t2-bg: light-dark(#f6f6f8, #16181c);
+  --t2-surface: light-dark(#ffffff, #1f2227);
+  --t2-border: light-dark(#d9dbe0, #30343b);
+  --t2-text: light-dark(#1b1d21, #e6e7ea);
+  --t2-text-muted: light-dark(#5b606b, #9aa0ab);
+  --t2-accent: light-dark(#b01e7a, #e15aa8);
+
+  --t2-good: light-dark(#1d7a3e, #5cc983);
+  --t2-warn: light-dark(#8a5a00, #e0b14a);
+  --t2-bad: light-dark(#b3261e, #f08a83);
+
+  --t2-space-1: 4px;
+  --t2-space-2: 8px;
+  --t2-space-3: 12px;
+  --t2-space-4: 16px;
+  --t2-radius: 6px;
+}

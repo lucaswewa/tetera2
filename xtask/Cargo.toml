@@ -1,0 +1,16 @@
+[package]
+name = "xtask"
+description = "tetera2's workspace tasks: the gate, the desktop app in development, the pins and the bundles."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+sha2.workspace = true
+toml.workspace = true
+
+[lints]
+workspace = true
