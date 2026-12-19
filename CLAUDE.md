@@ -3,6 +3,7 @@
 `tetera2` is the product repository of a three-tier application: the Vue UI (`web/`), the Tauri desktop shell (`desktop/`), the decisions that span the repositories (`docs/adr/`), and the end-to-end tests. The core, the renderer, the protocol, the extension SDK and the devices each have their own repository ([ADR-0003](docs/adr/0003-repositories-pins-and-deliverables.md)); this one uses their releases, pinned in `pins.toml`.
 
 - **The architecture** is in [`docs/architecture.md`](docs/architecture.md), and its decisions in [`docs/adr/`](docs/adr/README.md).
+- **The plan,** the milestones and each repository's work, is in [`docs/plan/`](docs/plan/README.md).
 - **A decision that changes the architecture** gets an ADR first, in the template's format, with the status "Proposed" until the owner accepts it.
 
 ## Delivering a change
