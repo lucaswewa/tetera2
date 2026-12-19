@@ -18,7 +18,7 @@ desktop/        the Tauri 2 shell, which starts the core as its sidecar
 contracts/core/ the pinned core's OpenAPI document and Thing Descriptions
 pins.toml       the core and devices releases this commit is built and tested against
 xtask/          the gate, pinning and fetching releases, the dev loop, release bundles
-docs/           the architecture and its decisions (docs/adr/)
+docs/           the architecture, its decisions (docs/adr/), and the plan for every repository (docs/plan/)
 ```
 
 ## Setting up
