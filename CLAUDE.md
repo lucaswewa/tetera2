@@ -11,6 +11,7 @@
 - **One branch and one pull request per change.** The owner approves every pull request before it is merged.
   - Never merge without that approval.
   - Never push to `main`, and never create a tag, without the owner's word.
+  - **A phase of the plan** is one such change: the branch `c2.3-short-name`, the title `C2.3: <title>`, its description as [how phases work](docs/plan/README.md#how-phases-work) says.
 - **A change across repositories lands bottom-up:** the protocol first, then the renderer or the core, then this repository's pins.
 - **Nothing from a local checkout is committed:** no `[patch]` to a path in `Cargo.lock`, and no `file:` package in `web/package-lock.json`. The gate refuses both.
 
