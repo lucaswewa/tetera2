@@ -118,7 +118,7 @@ ADR-0001 names three. Each runs as soon as the code it measures exists, and its 
 
 1. **WebGPU in WebView2.**
    - Done on the owner's NVIDIA (Lovelace) machine: WebGPU in the page and in a worker, with OffscreenCanvas.
-   - Still to do: an Intel integrated GPU, with the same limits, in [T1.6](tetera2.md#t1-6).
+   - Done on an Intel integrated GPU, in [T1.6](tetera2.md#t1-6): the same machine's UHD Graphics 770, with the same limits, in the desktop app and in Edge.
 2. **The renderer's performance,** at the end of milestone 2, in [R2.8](tetera2-render.md#r2-8): orbit 10 million triangles and 50 million points at 120 Hz, and measure how fast picking answers, in WebView2 and in Chrome. Before milestone 3 adds more to draw.
 3. **Streaming,** in milestone 4's R4.7: a 2 GB OME-Zarr volume and a large point cloud, over loopback and over 1 GbE. Measure the time to the first frame and to full resolution.
 
