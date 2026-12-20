@@ -1,0 +1,369 @@
+{
+  "recorded": "by e2e/record-doc.ts, from tetera2-server-x86_64-pc-windows-msvc.exe",
+  "first": {
+    "type": "snapshot",
+    "version": 0,
+    "handle": "b5d3bd450f8855cdbe61f5e7ee76149aea4ee9b78cef044abe910c6c5f2e2668"
+  },
+  "changes": [
+    {
+      "version": 1,
+      "session": "anonymous",
+      "command": "e590e656-b7b8-4f4b-a3d6-caee3282aaf0",
+      "operations": [
+        {
+          "op": "entity-added",
+          "entity": {
+            "id": 1,
+            "kind": "marker",
+            "transform": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "material": {
+              "color": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "opacity": 1
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    {
+      "version": 2,
+      "session": "anonymous",
+      "command": "4682012f-2e05-4991-bd7a-a31aa20438b0",
+      "operations": [
+        {
+          "op": "entity-added",
+          "entity": {
+            "id": 2,
+            "kind": "marker",
+            "transform": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "material": {
+              "color": [
+                0.5,
+                0.5,
+                0.5
+              ],
+              "opacity": 1
+            },
+            "data": {}
+          }
+        }
+      ]
+    },
+    {
+      "version": 3,
+      "session": "anonymous",
+      "command": "4807793e-cd97-41fc-9871-8508e6394764",
+      "operations": [
+        {
+          "op": "transform-changed",
+          "id": 1,
+          "transform": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0.25,
+            -1.5,
+            3,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "version": 4,
+      "session": "anonymous",
+      "command": "886ce3aa-9d17-46e8-af5a-bb0977fe048e",
+      "operations": [
+        {
+          "op": "material-changed",
+          "id": 2,
+          "material": {
+            "color": [
+              1,
+              0.2,
+              0
+            ],
+            "opacity": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "version": 5,
+      "session": "anonymous",
+      "command": "6510dcec-4d75-403b-aa9b-42d8dde1ced6",
+      "operations": [],
+      "job": {
+        "id": 1,
+        "status": "running"
+      }
+    },
+    {
+      "version": 6,
+      "session": "anonymous",
+      "command": "6510dcec-4d75-403b-aa9b-42d8dde1ced6",
+      "operations": [
+        {
+          "op": "entity-added",
+          "entity": {
+            "id": 3,
+            "kind": "mesh",
+            "transform": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "material": {
+              "color": [
+                0.8,
+                0.8,
+                0.8
+              ],
+              "opacity": 1
+            },
+            "data": {
+              "mesh": "49e93c41926d74f5e082bca6a04977bce8cf452c402623be91e949c02fadfec6"
+            }
+          }
+        }
+      ],
+      "job": {
+        "id": 1,
+        "status": "completed"
+      }
+    },
+    {
+      "version": 7,
+      "session": "anonymous",
+      "command": "f48297c6-c998-4926-a7e5-f40399f48202",
+      "operations": [],
+      "job": {
+        "id": 2,
+        "status": "running"
+      }
+    },
+    {
+      "version": 8,
+      "session": "anonymous",
+      "command": "f48297c6-c998-4926-a7e5-f40399f48202",
+      "operations": [],
+      "job": {
+        "id": 2,
+        "status": "error",
+        "reason": "not a PLY mesh: it doesn't start with the line `ply`"
+      }
+    },
+    {
+      "version": 9,
+      "session": "anonymous",
+      "command": "747723f0-4b47-408e-8931-a48b757305e9",
+      "operations": [
+        {
+          "op": "entity-removed",
+          "id": 1
+        }
+      ]
+    }
+  ],
+  "snapshots": {
+    "midway": {
+      "topic": "doc",
+      "version": 4,
+      "entities": [
+        {
+          "id": 1,
+          "kind": "marker",
+          "transform": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0.25,
+            -1.5,
+            3,
+            1
+          ],
+          "material": {
+            "color": [
+              0.5,
+              0.5,
+              0.5
+            ],
+            "opacity": 1
+          },
+          "data": {}
+        },
+        {
+          "id": 2,
+          "kind": "marker",
+          "transform": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "material": {
+            "color": [
+              1,
+              0.2,
+              0
+            ],
+            "opacity": 0.4
+          },
+          "data": {}
+        }
+      ]
+    },
+    "last": {
+      "topic": "doc",
+      "version": 9,
+      "entities": [
+        {
+          "id": 2,
+          "kind": "marker",
+          "transform": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "material": {
+            "color": [
+              1,
+              0.2,
+              0
+            ],
+            "opacity": 0.4
+          },
+          "data": {}
+        },
+        {
+          "id": 3,
+          "kind": "mesh",
+          "transform": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "material": {
+            "color": [
+              0.8,
+              0.8,
+              0.8
+            ],
+            "opacity": 1
+          },
+          "data": {
+            "mesh": "49e93c41926d74f5e082bca6a04977bce8cf452c402623be91e949c02fadfec6"
+          }
+        }
+      ]
+    }
+  }
+}

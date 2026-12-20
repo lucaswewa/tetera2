@@ -9,6 +9,10 @@ const { t } = useI18n()
   <div class="shell">
     <header class="shell__bar">
       <span class="shell__name">{{ t('app.title') }}</span>
+      <nav class="shell__nav">
+        <RouterLink to="/">{{ t('app.workspace') }}</RouterLink>
+        <RouterLink to="/dev/document">{{ t('app.document') }}</RouterLink>
+      </nav>
     </header>
     <main class="shell__main">
       <RouterView />
@@ -34,6 +38,21 @@ const { t } = useI18n()
 .shell__name {
   font-weight: 600;
   color: var(--t2-accent);
+}
+
+.shell__nav {
+  display: flex;
+  gap: var(--t2-space-3);
+  margin-left: var(--t2-space-4);
+}
+
+.shell__nav a {
+  color: var(--t2-text-muted);
+  text-decoration: none;
+}
+
+.shell__nav a.router-link-exact-active {
+  color: var(--t2-text);
 }
 
 .shell__main {
