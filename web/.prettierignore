@@ -1,7 +1,8 @@
-# The lock is npm's, and the client openapi-typescript's; Markdown follows the repository's docs,
-# not Prettier.
+# The lock is npm's, the client openapi-typescript's and the fixtures as e2e/record-doc.ts
+# recorded them; Markdown follows the repository's docs, not Prettier.
 package-lock.json
 src/api/generated/
+src/api/fixtures/
 *.md
 dist/
 coverage/

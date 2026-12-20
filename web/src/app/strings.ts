@@ -4,6 +4,22 @@ import { createI18n } from 'vue-i18n'
 const en = {
   app: {
     title: 'tetera2',
+    workspace: 'Workspace',
+    document: 'Document',
+  },
+  document: {
+    heading: 'Document',
+    status: {
+      idle: 'Waiting for a core',
+      connecting: 'Subscribing…',
+      following: 'Following, version {version}',
+      resuming: 'Resuming',
+      refused: 'Refused',
+    },
+    count: 'No entities | One entity | {n} entities',
+    columns: { id: 'Id', kind: 'Kind', position: 'Position', data: 'Data' },
+    jobs: 'Jobs running',
+    job: 'Job {id}: {status}',
   },
   status: {
     heading: 'Status',

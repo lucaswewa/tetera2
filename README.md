@@ -73,4 +73,8 @@ Milestone 1, a core that starts, ends with release 0.1.0 ([CHANGELOG.md](CHANGEL
 - **The end-to-end specs** run both builds against the pinned core, and the simulator.
 - **The viewport only opens WebGPU and clears its canvas,** until tetera2-render has a release; what it finds is shown in the status panel. That answered ADR-0001's first question, on the NVIDIA and on the Intel GPU: WebView2 and Edge have WebGPU, in the page and in a worker.
 
-Milestone 2, a mesh on screen, starts with [T2.1](docs/plan/tetera2.md#t2-1).
+Milestone 2, a mesh on screen, has begun:
+
+- **The document** is followed on the core's subscription, into a store, and resumed from its last version when the socket is lost ([T2.1](docs/plan/tetera2.md#t2-1)). A development page, `#/dev/document`, shows the store's entities and jobs.
+
+Next is [T2.2](docs/plan/tetera2.md#t2-2), commands and the fence.
