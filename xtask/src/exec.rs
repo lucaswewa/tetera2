@@ -34,6 +34,13 @@ pub fn tar() -> Command {
     }
 }
 
+/// Cargo's target folder: `target/`, or another that `ci` and `release` name.
+pub fn target_dir(root: &Path) -> PathBuf {
+    std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("target"))
+}
+
 /// Runs a program to its end, saying what it is first, and fails if it fails.
 pub fn run(command: &mut Command, what: &str) -> Result<(), String> {
     println!("==> {what}");

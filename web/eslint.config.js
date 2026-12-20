@@ -88,6 +88,25 @@ export default defineConfig([
     plugins: { tetera2: layers },
     rules: { 'tetera2/layers': ['error', { src }] },
   },
+  {
+    // A spec's builds come from its tags, through e2e/builds.ts's fixtures, which Playwright's
+    // own `test` doesn't have.
+    files: ['e2e/**/*.spec.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@playwright/test',
+              importNames: ['test'],
+              message: "Import `test` from './builds', whose fixtures run a spec in each build.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   restrict(['src/**/*.{ts,vue}'], ['src/api/**', 'src/host/**', 'src/viewport/**'], {
     network: true,
     platform: true,
