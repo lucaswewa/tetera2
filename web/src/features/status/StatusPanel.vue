@@ -29,7 +29,10 @@ const core = computed(() => {
     case 'incompatible':
       return {
         tone: 'bad' as const,
-        text: t('status.core.incompatible', { version: c.apiVersion, supported: c.supported }),
+        text: t(c.place === 'too-old' ? 'status.core.tooOld' : 'status.core.tooNew', {
+          version: c.apiVersion,
+          supported: c.supported,
+        }),
         detail: c.endpoint.url,
       }
     case 'unreachable':

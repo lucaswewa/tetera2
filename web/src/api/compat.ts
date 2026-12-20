@@ -23,13 +23,22 @@ function compare(a: Version, b: Version): number {
   return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
 }
 
-/** Whether a core reporting `version` is one this UI works with. */
-export function isSupported(version: string, range: Range = SUPPORTED): boolean {
+/** Where a version falls against a range: before it, in it, or after it. */
+export type Place = 'too-old' | 'supported' | 'too-new'
+
+/** Where a core reporting `version` falls against `range`; undefined if either isn't a version. */
+export function place(version: string, range: Range = SUPPORTED): Place | undefined {
   const v = parseVersion(version)
   const min = parseVersion(range.min)
   const below = parseVersion(range.below)
-  if (v === undefined || min === undefined || below === undefined) return false
-  return compare(v, min) >= 0 && compare(v, below) < 0
+  if (v === undefined || min === undefined || below === undefined) return undefined
+  if (compare(v, min) < 0) return 'too-old'
+  return compare(v, below) < 0 ? 'supported' : 'too-new'
+}
+
+/** Whether a core reporting `version` is one this UI works with. */
+export function isSupported(version: string, range: Range = SUPPORTED): boolean {
+  return place(version, range) === 'supported'
 }
 
 /** The range as people read it: `>=0.2.0 <0.3.0`. */
