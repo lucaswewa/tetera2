@@ -9,10 +9,14 @@
 //!   so after the specs it's ended, once it's checked that it's still running;
 //! - **the simulator** runs as the desktop app runs the core, by the ready-line contract
 //!   (ADR-0004): `--managed`, on a port of its own choosing, with its token in the folder. Once
-//!   ready it writes one JSON line on stdout, and it stops when its stdin closes.
+//!   ready it writes one JSON line on stdout, and it stops when its stdin closes;
+//! - **the desktop app** runs with WebView2's debugging port, and the pinned core as its
+//!   sidecar ([`desktop`]). After the specs its window is closed, and its sidecar must stop.
 //!
-//! The specs load the page from the core, at `TETERA2_CORE_URL`, and reach the simulator at
-//! `TETERA2_SIMULATOR_URL`.
+//! The specs load the browser build from the core, at `TETERA2_CORE_URL`; reach the desktop
+//! app's window at `TETERA2_DESKTOP_CDP`; and reach the simulator at `TETERA2_SIMULATOR_URL`.
+
+mod desktop;
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -26,20 +30,29 @@ use serde::Deserialize;
 use crate::bundle;
 use crate::exec;
 use crate::fetch;
+use desktop::DesktopApp;
 
 /// How long a server has to write its ready line: the time the desktop app gives the core.
 const READY_WITHIN: Duration = Duration::from_secs(30);
 
-/// How long a managed server has to stop once its stdin closes. After that, it's killed.
+/// How long a managed server has to stop once its stdin closes, and the desktop app once its
+/// window is closed. After that, it's killed.
 const STOP_WITHIN: Duration = Duration::from_secs(10);
 
-/// Starts the pinned core and simulator, runs the specs against them, then stops both.
+/// Starts the pinned core and simulator and the desktop app, runs the specs against them, then
+/// stops all three.
 pub fn run(root: &Path) -> Result<(), String> {
     let (core_version, core_bin) = pinned(root, "core")?;
     let (simulator_version, simulator_bin) = pinned(root, "devices")?;
     let folder = Folder::new()?;
 
-    bundle::build_browser(root)?;
+    exec::run(
+        exec::npm()
+            .current_dir(root.join("web"))
+            .args(["run", "build"]),
+        "web: build, browser and desktop",
+    )?;
+    let desktop_exe = desktop::build(root)?;
     let unpacked = folder.path.join("server-bundle");
     bundle::lay_out_server(root, &core_bin, &unpacked)?;
     let mut core = Command::new(unpacked.join(bundle::SERVER));
@@ -63,15 +76,27 @@ pub fn run(root: &Path) -> Result<(), String> {
     let simulator = Server::start("simulator", simulator, Contract::Managed, READY_WITHIN)?;
     simulator.expect_version(&simulator_version)?;
 
+    let app = DesktopApp::start(
+        &desktop_exe,
+        &core_bin,
+        &folder.path.join("desktop"),
+        READY_WITHIN,
+    )?;
+
     let mut specs = exec::npm();
     specs
         .current_dir(root.join("web"))
         .args(["run", "e2e"])
         .env("TETERA2_CORE_URL", &core.started.url)
+        .env("TETERA2_DESKTOP_CDP", &app.cdp)
         .env("TETERA2_SIMULATOR_URL", &simulator.started.url);
     let specs = exec::run(&mut specs, "the end-to-end specs");
 
-    let stopped = [core.stop(STOP_WITHIN), simulator.stop(STOP_WITHIN)];
+    let stopped = [
+        app.close(STOP_WITHIN),
+        core.stop(STOP_WITHIN),
+        simulator.stop(STOP_WITHIN),
+    ];
     specs?;
     stopped.into_iter().collect()
 }
@@ -354,8 +379,20 @@ impl Folder {
 }
 
 impl Drop for Folder {
+    /// Removes the folder, waiting while it's still in use: WebView2's processes outlive the
+    /// desktop app by a moment.
     fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.path);
+        let deadline = Instant::now() + STOP_WITHIN;
+        while let Err(e) = std::fs::remove_dir_all(&self.path) {
+            if !self.path.exists() {
+                return;
+            }
+            if Instant::now() >= deadline {
+                println!("==> couldn't remove {}: {e}", self.path.display());
+                return;
+            }
+            thread::sleep(Duration::from_millis(100));
+        }
     }
 }
 

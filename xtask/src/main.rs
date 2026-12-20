@@ -24,8 +24,9 @@ cargo xtask <command>
                           a step and a summary for the pull request in target/ci/runs/
   dev [--core <path>]     the desktop app with Vite's dev server, against the pinned core,
                           or against a checkout of tetera2-core built from <path>
-  e2e                     the end-to-end specs: the server bundle's core serving the browser
-                          build, and the pinned simulator, each with a temporary folder
+  e2e                     the end-to-end specs, in both builds: the server bundle's core
+                          serving the browser build, the desktop app with its debugging port,
+                          and the pinned simulator, each with a temporary folder
   fetch                   download the pinned releases (pins.toml) and check their SHA-256
   pin <name> <version>    pin `core` or `devices` to a release, then fetch it
   bundle [--server]       the desktop installer and the server bundle of the working tree,

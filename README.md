@@ -53,7 +53,7 @@ Windows 11 on x86_64 only (CLAUDE.md).
 |---|---|
 | `cargo xtask gate` | every check, on the working tree: formatting, clippy, the Rust tests, cargo-deny, then the web app's lint, typecheck, tests and both builds. `--e2e` adds the end-to-end specs, as `cargo xtask e2e` runs them. Run it before each commit |
 | `cargo xtask ci` | CI, on this machine ([ADR-0006](docs/adr/0006-local-ci-and-releases.md)): every check and the end-to-end specs, on a fresh clone of the last commit after `npm ci`. Its summary, in `target/ci/runs/`, goes in the pull request |
-| `cargo xtask e2e` | the end-to-end specs: Playwright's, in Edge, against the browser build served by the pinned core from a server bundle, as a user runs it, and against the pinned simulator. Each has a temporary folder of its own, and is stopped after. `cargo xtask fetch` first |
+| `cargo xtask e2e` | the end-to-end specs, Playwright's, in each build their tags name: the browser build in Edge, served by the pinned core from a server bundle, as a user runs it; and the desktop app, through its window's WebView2 and its debugging port, with the pinned core as its sidecar. Also the pinned simulator. Each has a temporary folder of its own, and is stopped after: the desktop app by closing its window, after which its sidecar must stop. `cargo xtask fetch` first |
 | `cargo xtask dev` | the desktop app on Vite's dev server, against the pinned core |
 | `cargo xtask dev --core ..\tetera2-core` | the same, against a checkout of the core, built first |
 | `cd web; npm run dev` | the browser build on Vite's dev server, at <http://localhost:8390>. Set `VITE_TETERA2_CORE_URL` to a core's URL |

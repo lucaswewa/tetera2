@@ -5,7 +5,7 @@
 //!
 //! `bundle --server` makes the server bundle alone, without `tauri build`.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use crate::exec;
 use crate::fetch;
@@ -81,11 +81,10 @@ fn installer(root: &Path, dist: &Path) -> Result<(), String> {
         ]),
         "the desktop installer (tauri build)",
     )?;
-    // Cargo's target folder: `target/`, or another that `ci` and `release` name.
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| root.join("target"));
-    let nsis = target.join("release").join("bundle").join("nsis");
+    let nsis = exec::target_dir(root)
+        .join("release")
+        .join("bundle")
+        .join("nsis");
     for entry in std::fs::read_dir(&nsis).map_err(|e| format!("{}: {e}", nsis.display()))? {
         let path = entry.map_err(|e| e.to_string())?.path();
         if path.extension().is_some_and(|e| e == "exe") {
@@ -97,7 +96,7 @@ fn installer(root: &Path, dist: &Path) -> Result<(), String> {
 }
 
 /// Builds the browser build, into `web/dist/browser/`.
-pub fn build_browser(root: &Path) -> Result<(), String> {
+fn build_browser(root: &Path) -> Result<(), String> {
     exec::run(
         exec::npm()
             .current_dir(root.join("web"))
