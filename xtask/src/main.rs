@@ -28,7 +28,8 @@ cargo xtask <command>
                           serving the browser build, the desktop app with its debugging port,
                           and the pinned simulator, each with a temporary folder
   fetch                   download the pinned releases (pins.toml) and check their SHA-256
-  pin <name> <version>    pin `core` or `devices` to a release, then fetch it
+  pin <name> <version>    pin `core` or `devices` to a release, then fetch it; a core's
+                          contract generates the web app's client again
   bundle [--server]       the desktop installer and the server bundle of the working tree,
                           into dist/; --server makes the server bundle alone
   release <tag>           a release on this machine: on a fresh clone of the tag, every

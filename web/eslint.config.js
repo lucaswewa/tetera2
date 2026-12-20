@@ -60,7 +60,14 @@ const restrict = (files, ignores, refuse) => ({
 })
 
 export default defineConfig([
-  globalIgnores(['dist/', 'coverage/', 'test-results/', 'playwright-report/']),
+  // `src/api/generated/` is openapi-typescript's, made from the core's contract and never edited.
+  globalIgnores([
+    'dist/',
+    'coverage/',
+    'test-results/',
+    'playwright-report/',
+    'src/api/generated/',
+  ]),
   js.configs.recommended,
   tseslint.configs.recommended,
   vue.configs['flat/recommended'],

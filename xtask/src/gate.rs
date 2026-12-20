@@ -13,6 +13,9 @@ const MEMBERS: [&str; 2] = ["tetera2-desktop", "xtask"];
 /// The step that builds the web app, which the browser build's check needs.
 const BUILD: &str = "web: build, browser and desktop";
 
+/// The web app's client, which `npm run generate` makes from the core's contract (T1.4).
+const CLIENT: &str = "src/api/generated/core.ts";
+
 /// The end-to-end specs' step: `cargo xtask e2e`, which needs the pinned releases fetched.
 pub const E2E: &str = "web: end-to-end specs";
 
@@ -31,6 +34,7 @@ pub fn checks(root: &Path, e2e: bool) -> Vec<Step> {
         command
     };
     let lock_root = root.to_owned();
+    let client_web = web.clone();
     let browser_build = web.join("dist").join("browser");
 
     let mut steps = vec![
@@ -55,6 +59,10 @@ pub fn checks(root: &Path, e2e: bool) -> Vec<Step> {
         Step::run(
             "cargo deny: licences, advisories, sources",
             cargo(&["deny", "--locked", "--log-level", "error", "check"]),
+        ),
+        Step::check(
+            "web: the generated client matches contracts/core/",
+            move || check_client(&client_web),
         ),
         Step::run("web: lint", npm("lint")),
         Step::run("web: typecheck", npm("typecheck")),
@@ -133,6 +141,33 @@ fn local_npm_package(lock: &str) -> Option<String> {
         .map(str::trim)
         .find(|l| l.starts_with("\"resolved\": \"file:") || l.starts_with("\"link\": true"))
         .map(ToOwned::to_owned)
+}
+
+/// The web app's client must be what the core's contract generates: a contract changed without
+/// `npm run generate`, or a client edited by hand, fails. openapi-typescript's `--check` generates
+/// it again and compares.
+fn check_client(web: &Path) -> Result<(), String> {
+    const FIX: &str = "run `npm run generate` in web/, and commit what it changes";
+    if !web.join(CLIENT).is_file() {
+        return Err(format!("web/{CLIENT} is missing: {FIX}"));
+    }
+    let output = exec::npm()
+        .current_dir(web)
+        .args(["run", "--silent", "generate", "--", "--check"])
+        .output()
+        .map_err(|e| format!("couldn't start npm: {e}"))?;
+    if output.status.success() {
+        return Ok(());
+    }
+    let said = format!(
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    Err(format!(
+        "web/{CLIENT} isn't what contracts/core/openapi.json generates: {FIX}.\nopenapi-typescript: {}",
+        said.trim()
+    ))
 }
 
 /// The browser build must hold no code of Tauri's: only `host/desktop.ts` imports it, and only

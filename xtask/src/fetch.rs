@@ -1,7 +1,7 @@
 //! `fetch` and `pin`: the pinned releases, downloaded and checked (ADR-0003).
 //!
 //! - the core's server goes to `desktop/binaries/`, named as Tauri names a sidecar, and its
-//!   contracts to `contracts/core/`;
+//!   contracts to `contracts/core/`, from which `pin` generates the web app's client;
 //! - the devices' simulator goes to `target/xtask/devices/`, for the end-to-end tests.
 
 use std::path::{Path, PathBuf};
@@ -26,14 +26,35 @@ pub fn fetch(root: &Path, only: Option<&str>) -> Result<(), String> {
     Ok(())
 }
 
-/// Pins `name` to `version` in `pins.toml`, then fetches it.
+/// Pins `name` to `version` in `pins.toml`, then fetches it. A core's contract makes the web
+/// app's client, so a core's pin generates it again.
 pub fn pin(root: &Path, name: &str, version: &str) -> Result<(), String> {
     let path = root.join("pins.toml");
     let text = std::fs::read_to_string(&path).map_err(|e| format!("pins.toml: {e}"))?;
     let text = pins::set_version(&text, name, version)?;
     std::fs::write(&path, text).map_err(|e| format!("pins.toml: {e}"))?;
     println!("==> pinned {name} to {version}");
-    fetch(root, Some(name))
+    fetch(root, Some(name))?;
+    if name == "core" {
+        generate_client(root)?;
+    }
+    Ok(())
+}
+
+/// Generates the web app's client from the contract in `contracts/core/` (T1.4).
+fn generate_client(root: &Path) -> Result<(), String> {
+    let web = root.join("web");
+    if !web.join("node_modules").is_dir() {
+        return Err(
+            "the core's contract is fetched, but the web app's client isn't generated from it: \
+             web/'s packages aren't installed; run `npm ci` in web/, then `npm run generate`"
+                .into(),
+        );
+    }
+    exec::run(
+        exec::npm().current_dir(&web).args(["run", "generate"]),
+        "generate the web app's client from contracts/core/openapi.json",
+    )
 }
 
 /// Reads `pins.toml`.

@@ -1,10 +1,5 @@
+import { coreClient, type Endpoint } from './client'
 import { describeRange, place, type Place } from './compat'
-
-/** Where the core is, as the host gives it. */
-export interface Endpoint {
-  readonly url: string
-  readonly token?: string
-}
 
 /** What connecting found. */
 export type Connection =
@@ -31,24 +26,24 @@ export async function connect(
   endpoint: Endpoint,
   fetchFn: typeof fetch = fetch,
 ): Promise<Connection> {
-  const headers: Record<string, string> = { Accept: 'application/json' }
-  if (endpoint.token !== undefined) headers['Authorization'] = `Bearer ${endpoint.token}`
-  let response: Response
+  let answer
   try {
-    response = await fetchFn(`${endpoint.url}${API_VERSION_PATH}`, {
-      headers,
+    answer = await coreClient(endpoint, fetchFn).GET(API_VERSION_PATH, {
       signal: AbortSignal.timeout(ANSWER_WITHIN_MS),
     })
   } catch (e) {
+    // The client parses the answer itself, so a page that isn't JSON fails here too.
+    if (e instanceof SyntaxError) {
+      return { state: 'unreachable', reason: 'not a tetera2 core: its answer is not JSON' }
+    }
     return { state: 'unreachable', reason: e instanceof Error ? e.message : String(e) }
   }
-  if (!response.ok) return { state: 'unreachable', reason: `HTTP ${response.status}` }
-  let version: unknown
-  try {
-    version = await response.json()
-  } catch {
-    return { state: 'unreachable', reason: 'not a tetera2 core: its answer is not JSON' }
+  if (!answer.response.ok) {
+    return { state: 'unreachable', reason: `HTTP ${answer.response.status}` }
   }
+  // A string, as the core's contract has it: if the contract changes the type, this line fails
+  // the typecheck. Another server can answer anything, so it's checked again as it comes.
+  const version: string | undefined = answer.data
   if (typeof version !== 'string') {
     return { state: 'unreachable', reason: 'not a tetera2 core: no API version' }
   }
