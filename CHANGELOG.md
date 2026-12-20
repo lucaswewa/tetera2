@@ -4,7 +4,7 @@ All notable changes to `tetera2`, the desktop app and the server bundle, are rec
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-21
+## [0.1.0] - 2026-12-20
 
 The first release, milestone 1's: a core that starts. The desktop app starts the core as its sidecar and shows that it's connected; the server bundle serves the same page from the core, to a browser. Both are built from tetera2-core 0.2.0, as `pins.toml` pins it ([ADR-0003](docs/adr/0003-repositories-pins-and-deliverables.md)). Its assets are `tetera2_0.1.0_x64-setup.exe`, the desktop app's installer; `tetera2-server-bundle-0.1.0.zip`, the server bundle; and `SHA256SUMS`. It runs on Windows 11 on x86_64 only.
 

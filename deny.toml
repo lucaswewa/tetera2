@@ -8,23 +8,7 @@ all-features = true
 
 [advisories]
 # Each ignored advisory needs the owner's word, and its reason beside it.
-ignore = [
-    # serde_json before 1.0.157, three advisories, all fixed by 1.0.157, released on
-    # 2026-12-07: the two-week rule (CLAUDE.md, Dependencies) holds the lock at 1.0.154 until
-    # 2026-12-21, when serde_json is bumped and the three entries dropped. The owner approved
-    # the three ignores on 2026-12-18.
-    # - A `RawValue` deserialized from a `Map` can hold what isn't one JSON value. tetera2's own
-    #   code never deserializes a `RawValue`.
-    { id = "RUSTSEC-2026-0649", reason = "serde_json RawValue from a Map; never deserialized in tetera2; until 1.0.157 is two weeks old, 2026-12-21" },
-    # - With `raw_value` on, as Tauri has it, deeply nested JSON can overflow the stack as a
-    #   `Value` is parsed: a denial of service. The desktop app parses JSON from its own page,
-    #   over Tauri's IPC, and the sidecar's ready line, from its own core.
-    { id = "RUSTSEC-2026-0650", reason = "serde_json Value nesting past its limit; only the app's own page and core send it JSON; until 1.0.157 is two weeks old, 2026-12-21" },
-    # - JSON text deserialized straight into a map with `bool` keys, a key beginning with a
-    #   character beyond ASCII, makes an error message that isn't UTF-8: undefined behaviour.
-    #   Fixed in 1.0.156, released on 2026-12-06. No map in tetera2's own code has `bool` keys.
-    { id = "RUSTSEC-2026-0659", reason = "serde_json bool map keys from JSON text; no such map in tetera2; until 1.0.157 is two weeks old, 2026-12-21" },
-]
+ignore = []
 
 [licenses]
 # Permissive licences. Anything else goes to the owner, and is added under `exceptions` for
