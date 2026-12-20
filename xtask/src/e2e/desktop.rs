@@ -7,7 +7,9 @@
 //! - **Its own port:** `--remote-debugging-port=0`, through
 //!   `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`. WebView2 picks a free port, and writes it to
 //!   `DevToolsActivePort` in its user data folder.
-//! - **The pinned core** as its sidecar, through `TETERA2_CORE_BIN`.
+//! - **The pinned core** as its sidecar, through `TETERA2_CORE_BIN`, by way of xtask's stand-in
+//!   ([`super::restarting`]), which asks to be started again when the core ends other than by
+//!   being asked to stop.
 //! - **Ready** once both are there: the debugging port, and its sidecar's token.
 //! - **Closed as a user closes it:** `taskkill` without `/F` sends its window `WM_CLOSE`. Then it
 //!   must exit with code 0, and its sidecar must stop, removing its token.
@@ -17,7 +19,7 @@ use std::process::{Command, ExitStatus};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use super::{Process, wait_for_exit};
+use super::{Process, restarting, wait_for_exit};
 use crate::exec;
 
 /// The desktop app's crate, and its program.
@@ -54,7 +56,9 @@ pub fn build(root: &Path) -> Result<PathBuf, String> {
 pub struct DesktopApp {
     process: Process,
     /// Where its sidecar writes its token.
-    tokens: PathBuf,
+    pub tokens: PathBuf,
+    /// The file that, while it exists, holds back the stand-in's request to be started again.
+    pub hold: PathBuf,
     /// WebView2's debugging endpoint: `http://127.0.0.1:<port>`.
     pub cdp: String,
 }
@@ -65,9 +69,14 @@ impl DesktopApp {
     pub fn start(exe: &Path, core: &Path, folder: &Path, within: Duration) -> Result<Self, String> {
         let local = folder.join("local");
         let webview = folder.join("webview2");
+        let hold = folder.join("hold");
+        let stand_in =
+            std::env::current_exe().map_err(|e| format!("xtask's own path, its stand-in: {e}"))?;
         let mut command = Command::new(exe);
         command
-            .env("TETERA2_CORE_BIN", core)
+            .env("TETERA2_CORE_BIN", stand_in)
+            .env(restarting::CORE, core)
+            .env(restarting::HOLD, &hold)
             // A core that's already running would come first (`desktop/src/sidecar.rs`).
             .env_remove("TETERA2_CORE_URL")
             .env_remove("TETERA2_CORE_TOKEN")
@@ -83,6 +92,7 @@ impl DesktopApp {
         let mut app = Self {
             process: Process { child, stdin: None },
             tokens: local.join("tetera2").join("tokens"),
+            hold,
             cdp: String::new(),
         };
 
@@ -283,6 +293,7 @@ mod tests {
         let app = DesktopApp {
             process: Process { child, stdin: None },
             tokens: PathBuf::from("nowhere"),
+            hold: PathBuf::from("nowhere"),
             cdp: String::new(),
         };
         let why = app.close(Duration::from_secs(10)).unwrap_err();

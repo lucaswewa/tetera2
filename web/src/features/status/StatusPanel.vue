@@ -2,14 +2,14 @@
 // Where the app stands: its host, its core, and what it can draw with.
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { Connection } from '../../api'
+import type { CoreStatus } from '../../api'
 import type { Host } from '../../host'
 import { Badge } from '../../ui'
 import type { GpuProbe } from '../../viewport'
 
 const props = defineProps<{
   hostKind: Host['kind']
-  connection: Connection | { readonly state: 'connecting' }
+  connection: CoreStatus
   probe: GpuProbe | { readonly state: 'probing' }
 }>()
 
@@ -37,6 +37,8 @@ const core = computed(() => {
       }
     case 'unreachable':
       return { tone: 'warn' as const, text: t('status.core.unreachable'), detail: c.reason }
+    case 'gone':
+      return { tone: 'bad' as const, text: t('status.core.gone'), detail: c.reason }
   }
   return { tone: 'neutral' as const, text: '' }
 })

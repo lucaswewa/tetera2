@@ -17,7 +17,7 @@
    - within 30 seconds it writes one line to stdout, `{"ready": true, "version": "<v>", "port": <port>, "pid": <pid>, "token": "<path>"}`. Anything else, `ready` false or port 0, is refused;
    - the token file is readable only by the account the server runs as, and the shell reads it once;
    - closing its stdin asks it to stop. After 5 seconds the shell kills it;
-   - exit code 75 asks for a restart. The shell doesn't handle it yet.
+   - exit code 75 asks for a restart. The shell starts it again, at most 3 times in 60 seconds, so a core that fails as it starts doesn't start again and again. Any other exit leaves it stopped, and `core_endpoint` says why.
 3. **Where the shell finds the core,** in order:
    - `TETERA2_CORE_URL`, with `TETERA2_CORE_TOKEN`: a core already running, used as it is;
    - `TETERA2_CORE_BIN`: a server binary to start, as `cargo xtask dev` gives it;
@@ -38,7 +38,7 @@
 
 ## Consequences
 
-- **The desktop app and the server run the same binary,** and a crash of the core leaves the window up. Noticing the crash, and restarting the core on exit code 75, are future work: the page checks the core once, when it starts.
+- **The desktop app and the server run the same binary,** and a crash of the core leaves the window up. The page checks the core every 2 seconds, in both builds, and says when it stops answering. It then asks its host again, every 2 seconds, so in the desktop app it finds a core the shell started again, on its new port and with its new token (T1.5).
 - **The sidecar's token never reaches a command line or another process's environment;** only the page gets it, through `core_endpoint`. `TETERA2_CORE_TOKEN` is for development, against a core started by hand.
 - **Signing the installer and updating the app** are still open.
 

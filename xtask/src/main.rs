@@ -40,6 +40,10 @@ cargo xtask <command>
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    // The desktop app's sidecar in `cargo xtask e2e`: a core that asks to be started again.
+    if args == ["--managed"] {
+        return e2e::restarting::run();
+    }
     let root = root();
     let result = match args.as_slice() {
         ["gate"] => gate::run(&root, false),

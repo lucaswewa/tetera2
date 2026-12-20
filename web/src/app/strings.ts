@@ -15,6 +15,7 @@ const en = {
       tooOld: 'API {version} is too old: this app needs {supported}',
       tooNew: 'API {version} is too new: this app needs {supported}',
       unreachable: 'Not reachable',
+      gone: 'Stopped answering',
     },
     gpu: {
       label: 'WebGPU',

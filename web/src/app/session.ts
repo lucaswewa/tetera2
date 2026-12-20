@@ -1,29 +1,29 @@
 // The session: which host the app runs in, its connection to the core, and its GPU.
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
-import { connect, type Connection } from '../api'
+import { watchCore, type CoreStatus } from '../api'
 import type { Host } from '../host'
 import type { GpuProbe } from '../viewport'
 
 export const useSession = defineStore('session', () => {
   const hostKind = ref<Host['kind']>('browser')
-  const connection = shallowRef<Connection | { readonly state: 'connecting' }>({
-    state: 'connecting',
-  })
+  const connection = shallowRef<CoreStatus>({ state: 'connecting' })
   const probe = shallowRef<GpuProbe | { readonly state: 'probing' }>({ state: 'probing' })
+  let stopWatching: (() => void) | undefined
 
-  /** Finds the core through the host, then connects to it. */
-  async function start(host: Host) {
+  /**
+   * Finds the core through the host and connects to it, then follows it while the app runs: the
+   * host is asked again when it's gone, as the desktop shell may have started it again.
+   */
+  function start(host: Host) {
     hostKind.value = host.kind
-    connection.value = { state: 'connecting' }
-    try {
-      connection.value = await connect(await host.core())
-    } catch (e) {
-      connection.value = {
-        state: 'unreachable',
-        reason: e instanceof Error ? e.message : String(e),
-      }
-    }
+    stopWatching?.()
+    stopWatching = watchCore(
+      () => host.core(),
+      (status) => {
+        connection.value = status
+      },
+    )
   }
 
   function probed(result: GpuProbe) {
