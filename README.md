@@ -76,5 +76,6 @@ Milestone 1, a core that starts, ends with release 0.1.0 ([CHANGELOG.md](CHANGEL
 Milestone 2, a mesh on screen, has begun:
 
 - **The document** is followed on the core's subscription, into a store, and resumed from its last version when the socket is lost ([T2.1](docs/plan/tetera2.md#t2-1)). A development page, `#/dev/document`, shows the store's entities and jobs.
+- **Commands** go to the core's actions through the generated client, each with a key and the version it was based on, and count as done once the page has applied the change they made. One whose answer is lost is sent again with its key, and the core applies it once ([T2.2](docs/plan/tetera2.md#t2-2)). The development page adds markers, and shows each command's states.
 
-Next is [T2.2](docs/plan/tetera2.md#t2-2), commands and the fence.
+Next is [T2.3](docs/plan/tetera2.md#t2-3), the viewport and the renderer, once tetera2-render has released 0.1.0 ([R2.7](docs/plan/tetera2-render.md#r2-7)).

@@ -45,6 +45,8 @@ const SNAPSHOT_WITHIN_MS = 30_000
 export interface FollowOptions {
   readonly fetchFn?: typeof fetch
   readonly openSocket?: OpenSocket
+  /** Called each time the copy has applied changes or a snapshot: the fence's cue (T2.2). */
+  readonly onApplied?: () => void
 }
 
 /** A browser's WebSocket, as a {@link Socket}. */
@@ -78,7 +80,7 @@ export function followDocument(
   endpoint: Endpoint,
   copy: DocumentCopy,
   report: (status: FollowStatus) => void,
-  { fetchFn = fetch, openSocket = openWebSocket }: FollowOptions = {},
+  { fetchFn = fetch, openSocket = openWebSocket, onApplied }: FollowOptions = {},
 ): () => void {
   const url = new URL('/subscription/socket', endpoint.url)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
@@ -154,18 +156,24 @@ export function followDocument(
           )
         }
         resetTo(copy, content)
+        onApplied?.()
         return followed()
       }
-      case 'changes':
+      case 'changes': {
+        let applied = false
         try {
-          for (const change of message.changes) apply(copy, change)
+          for (const change of message.changes) applied = apply(copy, change) || applied
         } catch (e) {
           if (!(e instanceof Diverged)) throw e
           // Subscribed again with no version, the core sends a snapshot, which replaces it.
           copy.version = undefined
           return leave(mine, e.message)
+        } finally {
+          // The changes before the one refused are applied: a command may wait on one of them.
+          if (applied) onApplied?.()
         }
         return followed()
+      }
       case 'resync':
         // The core closes the socket: subscribing again, since the copy's version.
         closing = 'the core said this page fell behind'
