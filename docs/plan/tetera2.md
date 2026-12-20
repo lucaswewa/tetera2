@@ -106,7 +106,9 @@ Merged as [lucaswewa/tetera2#1](https://github.com/lucaswewa/tetera2/pull/1), be
 **Depends on** T1.5 · **Estimate** 100
 
 **Scope**
-- The tag with the owner's word, then `cargo xtask release v0.1.0`. The first that runs `tauri build` to the end; the first bundle on this machine has Tauri download its NSIS tools, with the owner's word.
+- The tag with the owner's word, then `cargo xtask release v0.1.0`. The first that runs `tauri build` to the end; the first bundle on this machine has Tauri download its NSIS tools, with the owner's word. The owner gave it on 2026-12-20, for a trial bundle before the tag.
+- serde_json 1.0.157, which fixes three advisories, and deny.toml's three ignores for it dropped, before the tag: the owner's choice, on 2026-12-20, over tagging with the ignores. Taken that day, 13 days old, by the owner's word, as CLAUDE.md allows for an advisory that only a newer version fixes.
+- CHANGELOG.md, with what 0.1.0 holds and its known limits, as the core's and the simulator's have.
 - The installer tried on a clean Windows 11 account.
 
 **Try it.** The installer starts its core and shows "Core connected, 0.2.0"; the server bundle does the same in Edge and Chrome.
