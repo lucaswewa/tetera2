@@ -17,6 +17,7 @@ web/            the Vue app, built twice: for the browser and for the desktop sh
 desktop/        the Tauri 2 shell, which starts the core as its sidecar
 contracts/core/ the pinned core's OpenAPI document and Thing Descriptions
 pins.toml       the core and devices releases this commit is built and tested against
+CHANGELOG.md    what each release holds, and its known limits
 xtask/          the gate, pinning and fetching releases, the dev loop, release bundles
 docs/           the architecture, its decisions (docs/adr/), and the plan for every repository (docs/plan/)
 ```
@@ -60,9 +61,16 @@ Windows 11 on x86_64 only (CLAUDE.md).
 | `cargo xtask pin core 0.2.0` | pin a core release, download it, check its SHA-256, update `contracts/core/` and generate the web app's client from it again |
 | `cd web; npm run generate` | the web app's client, `src/api/generated/core.ts`, generated from `contracts/core/openapi.json` |
 | `cargo xtask fetch` | download the pinned releases again |
-| `cargo xtask bundle` | the desktop installer and the server bundle of the working tree, into `dist/`. `--server` makes the server bundle alone, without `tauri build` |
+| `cargo xtask bundle` | the desktop installer and the server bundle of the working tree, into `dist/`, keeping each release's `dist/<tag>/`. `--server` makes the server bundle alone, without `tauri build`. The first build downloads Tauri's NSIS tools into `%LOCALAPPDATA%\tauri\` |
 | `cargo xtask release v0.1.0` | a release, on this machine: `ci`'s checks on a fresh clone of the tag, then the installer, the server bundle and `SHA256SUMS`, into `dist/v0.1.0/`, for the owner to publish |
 
 ## Status
 
-Milestone 1. `pins.toml` pins tetera2-core 0.2.0 and tetera2-devices 0.1.0: `cargo xtask dev` runs the pinned core, and the end-to-end specs run the browser build as the core serves it, and the simulator. The server bundle runs with `tetera2-server.exe --listen 127.0.0.1:5000 --web-root web`, from its folder. The viewport only opens WebGPU and clears its canvas, until tetera2-render has a release; what it finds is shown in the status panel. That answers ADR-0001's first question: whether WebView2 on this machine has WebGPU.
+Milestone 1, a core that starts, ends with release 0.1.0 ([CHANGELOG.md](CHANGELOG.md)). `pins.toml` pins tetera2-core 0.2.0 and tetera2-devices 0.1.0.
+
+- **The desktop app** starts the pinned core as its sidecar, follows it, and starts it again when it asks.
+- **The server bundle** runs with `tetera2-server.exe --listen 127.0.0.1:5000 --web-root web`, from its folder, and serves the browser build to Edge and Chrome.
+- **The end-to-end specs** run both builds against the pinned core, and the simulator.
+- **The viewport only opens WebGPU and clears its canvas,** until tetera2-render has a release; what it finds is shown in the status panel. That answered ADR-0001's first question, on the NVIDIA and on the Intel GPU: WebView2 and Edge have WebGPU, in the page and in a worker.
+
+Milestone 2, a mesh on screen, starts with [T2.1](docs/plan/tetera2.md#t2-1).
