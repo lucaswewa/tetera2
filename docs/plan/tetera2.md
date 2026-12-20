@@ -21,10 +21,10 @@ Merged as [lucaswewa/tetera2#1](https://github.com/lucaswewa/tetera2/pull/1), be
 ### T1.1: The pins, and the specs against a real core
 
 **Goal.** The end-to-end specs run against the pinned core and simulator, not against no core.
-**Depends on** [C1.4](tetera2-core.md#c1-4), [D1.3](tetera2-devices.md#d1-3) · **Estimate** 1,000 · **ADRs** 0003, 0004
+**Depends on** [C2.9](tetera2-core.md#c2-9), [D1.3](tetera2-devices.md#d1-3) · **Estimate** 1,000 · **ADRs** 0003, 0004
 
 **Scope**
-- `cargo xtask pin core 0.1.0` and `pin devices 0.1.0`: the first real use of `fetch` and its checksums.
+- `cargo xtask pin core 0.2.0` and `pin devices 0.1.0`: the first real use of `fetch` and its checksums. Core 0.2.0, not 0.1.0, which has no tag: the owner's choice, on 2026-12-19, as 0.2.0 was out before T1.1 began.
 - `gate --e2e` starts the core and the simulator with the ready-line contract, each on port 0 with a temporary folder, and stops them after the specs.
 - The specs reach the core through `TETERA2_CORE_URL` and its token.
 
@@ -109,7 +109,7 @@ Merged as [lucaswewa/tetera2#1](https://github.com/lucaswewa/tetera2/pull/1), be
 - The tag with the owner's word, then `cargo xtask release v0.1.0`. The first that runs `tauri build` to the end; the first bundle on this machine has Tauri download its NSIS tools, with the owner's word.
 - The installer tried on a clean Windows 11 account.
 
-**Try it.** The installer starts its core and shows "Core connected, 0.1.0"; the server bundle does the same in Edge and Chrome.
+**Try it.** The installer starts its core and shows "Core connected, 0.2.0"; the server bundle does the same in Edge and Chrome.
 
 ## Milestone 2: a mesh on screen
 

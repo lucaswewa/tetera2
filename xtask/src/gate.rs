@@ -13,6 +13,9 @@ const MEMBERS: [&str; 2] = ["tetera2-desktop", "xtask"];
 /// The step that builds the web app, which the browser build's check needs.
 const BUILD: &str = "web: build, browser and desktop";
 
+/// The end-to-end specs' step: `cargo xtask e2e`, which needs the pinned releases fetched.
+pub const E2E: &str = "web: end-to-end specs";
+
 /// The gate's steps for the repository at `root`, with Playwright's specs if `e2e`. Each web
 /// step's name starts with `web:`.
 pub fn checks(root: &Path, e2e: bool) -> Vec<Step> {
@@ -63,7 +66,15 @@ pub fn checks(root: &Path, e2e: bool) -> Vec<Step> {
         .needing(BUILD),
     ];
     if e2e {
-        steps.push(Step::run("web: end-to-end specs", npm("e2e")));
+        // This xtask's own `e2e`, which starts the pinned core and simulator around the specs.
+        steps.push(match std::env::current_exe() {
+            Ok(me) => {
+                let mut specs = Command::new(me);
+                specs.current_dir(root).arg("e2e");
+                Step::run(E2E, specs)
+            }
+            Err(e) => Step::check(E2E, move || Err(format!("xtask's own path: {e}"))),
+        });
     }
     steps
 }

@@ -10,7 +10,7 @@ describe('StatusPanel', () => {
     const panel = mount(StatusPanel, {
       props: {
         hostKind: 'desktop',
-        connection: { state: 'connected', endpoint, apiVersion: '0.1.0' },
+        connection: { state: 'connected', endpoint, apiVersion: '0.2.0' },
         probe: {
           state: 'available',
           adapter: 'nvidia ada',
@@ -24,7 +24,7 @@ describe('StatusPanel', () => {
       global: withStrings(),
     })
     expect(panel.get('[data-testid="host-status"]').text()).toBe('Desktop')
-    expect(panel.get('[data-testid="core-status"]').text()).toBe('Connected, API 0.1.0')
+    expect(panel.get('[data-testid="core-status"]').text()).toBe('Connected, API 0.2.0')
     expect(panel.get('[data-testid="gpu-status"]').text()).toBe('nvidia ada')
     expect(panel.text()).toContain('2,048 MiB')
   })

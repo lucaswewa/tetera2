@@ -1,7 +1,7 @@
 //! `release`: a tag's two deliverables, built and checked on this machine (ADR-0006).
 //!
 //! On a fresh clone of the tag, the tag's own xtask checks that the tag names the workspace's
-//! version, runs every check as `ci` does, fetches the pinned releases, checks that the
+//! version, fetches the pinned releases and runs every check as `ci` does, checks that the
 //! committed contracts are the pinned core's, and, only if all of that passed, builds the
 //! desktop installer and the server bundle (ADR-0003) and their checksums. They are copied to
 //! `dist/<tag>/`. Publishing them is the owner's: pushing the tag and making the GitHub
@@ -11,12 +11,11 @@ use std::path::Path;
 use std::process::Command;
 
 use crate::bundle;
-use crate::ci::{self, Job, Source};
+use crate::ci::{self, FETCH, Job, Source};
 use crate::pins;
 use crate::steps::Step;
 
 const TAG: &str = "the tag names the workspace's version";
-const FETCH: &str = "fetch the pinned releases";
 const CONTRACTS: &str = "contracts/core/ is the pinned core's";
 const BUNDLE: &str = "bundle: the desktop installer and the server bundle";
 const SUMS: &str = "checksums: SHA256SUMS";
@@ -79,8 +78,8 @@ pub fn in_clone(root: &Path, out: &Path, tag: &str) -> Result<(), String> {
     };
     let (tag_root, tag_name) = (root.to_owned(), tag.to_owned());
     let mut steps = vec![Step::check(TAG, move || check_tag(&tag_root, &tag_name))];
+    // CI's steps fetch the pinned releases, which the contracts' check needs.
     steps.extend(ci::install_and_checks(root));
-    steps.push(Step::run(FETCH, xtask("fetch")));
     let contracts_root = root.to_owned();
     steps.push(Step::check(CONTRACTS, move || check_contracts(&contracts_root)).needing(FETCH));
     // A release is built only from a commit that passed everything.

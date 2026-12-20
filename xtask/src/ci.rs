@@ -2,8 +2,8 @@
 //! shares with it.
 //!
 //! A run checks a commit on a fresh clone of it. The commit's own xtask runs the steps, so a
-//! commit is checked by its own gate: for `ci`, a clean install of the web app's packages, then
-//! every check with the end-to-end specs; for `release`, those and the deliverables. Each step's
+//! commit is checked by its own gate: for `ci`, a clean install of the web app's packages and
+//! the pinned releases, then every check with the end-to-end specs; for `release`, those and the deliverables. Each step's
 //! log and a summary to paste into the pull request go to `target/ci/runs/<run>/`.
 //!
 //! The clone sits outside the repository, in the temporary folder: Cargo reads the
@@ -22,6 +22,9 @@ use crate::steps::{self, Outcome, Record, Step};
 
 /// The step that installs the web app's packages from the lock, which every web step needs.
 const NPM_CI: &str = "web: npm ci";
+
+/// The step that downloads the pinned releases, which the end-to-end specs and a release need.
+pub const FETCH: &str = "fetch the pinned releases";
 
 /// The file the commit's xtask records its steps in, for the one that cloned it.
 const RECORDS: &str = "steps.tsv";
@@ -182,15 +185,26 @@ pub fn in_clone(root: &Path, out: &Path) -> Result<(), String> {
     record(install_and_checks(root), out)
 }
 
-/// A clean install of the web app's packages, then every check with the end-to-end specs. The
-/// web steps need the install.
+/// A clean install of the web app's packages and the pinned releases, then every check with
+/// the end-to-end specs. The web steps need the install, and the specs the releases.
 pub fn install_and_checks(root: &Path) -> Vec<Step> {
     let mut install = exec::npm();
     install.current_dir(root.join("web")).arg("ci");
     let mut steps = vec![Step::run(NPM_CI, install)];
+    steps.push(match std::env::current_exe() {
+        Ok(me) => {
+            let mut fetch = Command::new(me);
+            fetch.current_dir(root).arg("fetch");
+            Step::run(FETCH, fetch)
+        }
+        Err(e) => Step::check(FETCH, move || Err(format!("xtask's own path: {e}"))),
+    });
     for mut step in gate::checks(root, true) {
         if step.name.starts_with("web:") {
             step.needs.push(NPM_CI.into());
+        }
+        if step.name == gate::E2E {
+            step.needs.push(FETCH.into());
         }
         steps.push(step);
     }
