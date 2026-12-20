@@ -21,6 +21,20 @@ const en = {
     jobs: 'Jobs running',
     job: 'Job {id}: {status}',
   },
+  commands: {
+    heading: 'Commands',
+    add: 'Add a marker',
+    none: 'None sent yet',
+    step: {
+      sent: 'Sent',
+      resent: 'Sent again ({attempt})',
+      acknowledged: 'Acknowledged, version {version}',
+      applied: 'Applied',
+      refused: 'Refused',
+      lost: 'Lost',
+    },
+    at: 'at {ms} ms',
+  },
   status: {
     heading: 'Status',
     host: { label: 'Host', browser: 'Browser', desktop: 'Desktop' },
