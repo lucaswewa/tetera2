@@ -1,6 +1,9 @@
 # The repository stores LF (CLAUDE.md); Git turns it into the checkout's line endings.
 * text=auto eol=lf
 
+# Made from contracts/core/openapi.json by `npm run generate`: GitHub folds it in a diff.
+web/src/api/generated/** linguist-generated
+
 # Binary files.
 *.png binary
 *.ico binary

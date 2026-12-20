@@ -44,7 +44,7 @@
 ## Consequences
 
 - **The browser build can't call Tauri by accident:** its host is chosen when it is built, and Tauri's package is kept to one file.
-- **The typed client isn't generated yet.** openapi-typescript doesn't accept TypeScript 6, and the core has no OpenAPI document; the client comes with the core's first release.
+- **The typed client is generated** from the pinned core's OpenAPI document by openapi-typescript, and `api/` calls the core through it with openapi-fetch (T1.4). openapi-typescript asks for TypeScript 5, so an npm override gives it the app's TypeScript 6, which generates the same file.
 - **Moving `ui/` into a package of its own** waits until another app shares it.
 
 ## Alternatives considered

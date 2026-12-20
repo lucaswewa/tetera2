@@ -51,13 +51,14 @@ Windows 11 on x86_64 only (CLAUDE.md).
 
 | | |
 |---|---|
-| `cargo xtask gate` | every check, on the working tree: formatting, clippy, the Rust tests, cargo-deny, then the web app's lint, typecheck, tests and both builds. `--e2e` adds the end-to-end specs, as `cargo xtask e2e` runs them. Run it before each commit |
+| `cargo xtask gate` | every check, on the working tree: formatting, clippy, the Rust tests, cargo-deny, then whether the web app's generated client matches `contracts/core/`, its lint, typecheck, tests and both builds. `--e2e` adds the end-to-end specs, as `cargo xtask e2e` runs them. Run it before each commit |
 | `cargo xtask ci` | CI, on this machine ([ADR-0006](docs/adr/0006-local-ci-and-releases.md)): every check and the end-to-end specs, on a fresh clone of the last commit after `npm ci`. Its summary, in `target/ci/runs/`, goes in the pull request |
 | `cargo xtask e2e` | the end-to-end specs, Playwright's, in each build their tags name: the browser build in Edge, served by the pinned core from a server bundle, as a user runs it; and the desktop app, through its window's WebView2 and its debugging port, with the pinned core as its sidecar. Also the pinned simulator. Each has a temporary folder of its own, and is stopped after: the desktop app by closing its window, after which its sidecar must stop. `cargo xtask fetch` first |
 | `cargo xtask dev` | the desktop app on Vite's dev server, against the pinned core |
 | `cargo xtask dev --core ..\tetera2-core` | the same, against a checkout of the core, built first |
 | `cd web; npm run dev` | the browser build on Vite's dev server, at <http://localhost:8390>. Set `VITE_TETERA2_CORE_URL` to a core's URL |
-| `cargo xtask pin core 0.2.0` | pin a core release, download it, check its SHA-256 and update `contracts/core/` |
+| `cargo xtask pin core 0.2.0` | pin a core release, download it, check its SHA-256, update `contracts/core/` and generate the web app's client from it again |
+| `cd web; npm run generate` | the web app's client, `src/api/generated/core.ts`, generated from `contracts/core/openapi.json` |
 | `cargo xtask fetch` | download the pinned releases again |
 | `cargo xtask bundle` | the desktop installer and the server bundle of the working tree, into `dist/`. `--server` makes the server bundle alone, without `tauri build` |
 | `cargo xtask release v0.1.0` | a release, on this machine: `ci`'s checks on a fresh clone of the tag, then the installer, the server bundle and `SHA256SUMS`, into `dist/v0.1.0/`, for the owner to publish |

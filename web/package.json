@@ -14,6 +14,7 @@
     "build:browser": "vite build --mode browser",
     "build:desktop": "vite build --mode desktop",
     "preview": "vite preview --mode browser",
+    "generate": "openapi-typescript ../contracts/core/openapi.json --immutable --output src/api/generated/core.ts",
     "typecheck": "vue-tsc --build",
     "lint": "eslint --max-warnings 0 . && prettier --check .",
     "format": "prettier --write . && eslint --fix .",
@@ -23,6 +24,7 @@
   },
   "dependencies": {
     "@tauri-apps/api": "~2.13.0",
+    "openapi-fetch": "0.17.0",
     "pinia": "^4.1.0",
     "reka-ui": "2.11.0",
     "vue": "^3.5.46",
@@ -41,6 +43,7 @@
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-vue": "^10.12.1",
     "happy-dom": "^21.0.4",
+    "openapi-typescript": "7.13.0",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
@@ -48,5 +51,10 @@
     "vitest": "^5.1.1",
     "vue-eslint-parser": "^10.4.2",
     "vue-tsc": "^3.3.14"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }
