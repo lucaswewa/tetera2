@@ -2,14 +2,28 @@
 //!
 //! - the desktop installer: the desktop build of the app, with the pinned core as its sidecar;
 //! - the server bundle: the pinned core's server and the browser build, which it serves.
+//!
+//! `bundle --server` makes the server bundle alone, without `tauri build`.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::exec;
 use crate::fetch;
 
-/// Builds both deliverables from the pinned core.
-pub fn run(root: &Path) -> Result<(), String> {
+/// The server bundle's program, beside the browser build's folder, `web/`.
+pub const SERVER: &str = "tetera2-server.exe";
+
+/// What to make.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Deliverables {
+    /// The desktop installer and the server bundle.
+    Both,
+    /// The server bundle alone.
+    Server,
+}
+
+/// Builds the deliverables from the pinned core.
+pub fn run(root: &Path, deliverables: Deliverables) -> Result<(), String> {
     let pins = fetch::read_pins(root)?;
     let core = pins.get("core").ok_or("pins.toml has no `core`")?;
     if !core.released() {
@@ -29,40 +43,21 @@ pub fn run(root: &Path) -> Result<(), String> {
     let _ = std::fs::remove_dir_all(&dist);
     std::fs::create_dir_all(&dist).map_err(|e| e.to_string())?;
 
-    exec::run(
-        exec::npm()
-            .current_dir(root.join("web"))
-            .args(["run", "build"]),
-        "web: build, browser and desktop",
-    )?;
-    exec::run(
-        exec::tauri(root)?.current_dir(root.join("desktop")).args([
-            "build",
-            "--config",
-            "tauri.release.conf.json",
-        ]),
-        "the desktop installer (tauri build)",
-    )?;
-    // Cargo's target folder: `target/`, or another that `ci` and `release` name.
-    let target = std::env::var_os("CARGO_TARGET_DIR")
-        .map(std::path::PathBuf::from)
-        .unwrap_or_else(|| root.join("target"));
-    let nsis = target.join("release").join("bundle").join("nsis");
-    for entry in std::fs::read_dir(&nsis).map_err(|e| format!("{}: {e}", nsis.display()))? {
-        let path = entry.map_err(|e| e.to_string())?.path();
-        if path.extension().is_some_and(|e| e == "exe") {
-            let name = path.file_name().ok_or("an installer without a name")?;
-            std::fs::copy(&path, dist.join(name)).map_err(|e| e.to_string())?;
-        }
+    if deliverables == Deliverables::Both {
+        exec::run(
+            exec::npm()
+                .current_dir(root.join("web"))
+                .args(["run", "build"]),
+            "web: build, browser and desktop",
+        )?;
+        installer(root, &dist)?;
+    } else {
+        build_browser(root)?;
     }
 
     let name = format!("tetera2-server-bundle-{version}");
     let folder = dist.join(&name);
-    copy_dir(
-        &root.join("web").join("dist").join("browser"),
-        &folder.join("web"),
-    )?;
-    std::fs::copy(&server, folder.join("tetera2-server.exe")).map_err(|e| e.to_string())?;
+    lay_out_server(root, &server, &folder)?;
     exec::run(
         exec::tar()
             .current_dir(&dist)
@@ -73,6 +68,58 @@ pub fn run(root: &Path) -> Result<(), String> {
     )?;
     std::fs::remove_dir_all(&folder).map_err(|e| e.to_string())?;
     println!("==> {}", dist.display());
+    Ok(())
+}
+
+/// Builds the desktop installer from the desktop build, and copies it into `dist`.
+fn installer(root: &Path, dist: &Path) -> Result<(), String> {
+    exec::run(
+        exec::tauri(root)?.current_dir(root.join("desktop")).args([
+            "build",
+            "--config",
+            "tauri.release.conf.json",
+        ]),
+        "the desktop installer (tauri build)",
+    )?;
+    // Cargo's target folder: `target/`, or another that `ci` and `release` name.
+    let target = std::env::var_os("CARGO_TARGET_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root.join("target"));
+    let nsis = target.join("release").join("bundle").join("nsis");
+    for entry in std::fs::read_dir(&nsis).map_err(|e| format!("{}: {e}", nsis.display()))? {
+        let path = entry.map_err(|e| e.to_string())?.path();
+        if path.extension().is_some_and(|e| e == "exe") {
+            let name = path.file_name().ok_or("an installer without a name")?;
+            std::fs::copy(&path, dist.join(name)).map_err(|e| e.to_string())?;
+        }
+    }
+    Ok(())
+}
+
+/// Builds the browser build, into `web/dist/browser/`.
+pub fn build_browser(root: &Path) -> Result<(), String> {
+    exec::run(
+        exec::npm()
+            .current_dir(root.join("web"))
+            .args(["run", "build:browser"]),
+        "web: the browser build",
+    )
+}
+
+/// Lays the server bundle out in `folder`, as a user unpacks it (ADR-0003): the core's
+/// `server`, as [`SERVER`], and the browser build, already built, in `web/`, which the server
+/// serves with `--web-root web`.
+pub fn lay_out_server(root: &Path, server: &Path, folder: &Path) -> Result<(), String> {
+    let web = root.join("web").join("dist").join("browser");
+    if !web.join("index.html").is_file() {
+        return Err(format!(
+            "{} has no index.html: the browser build isn't built",
+            web.display()
+        ));
+    }
+    copy_dir(&web, &folder.join("web"))?;
+    std::fs::copy(server, folder.join(SERVER))
+        .map_err(|e| format!("{} into the server bundle: {e}", server.display()))?;
     Ok(())
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeRange, isSupported, parseVersion } from './compat'
+import { describeRange, isSupported, parseVersion, place } from './compat'
 
 describe('compat', () => {
   it('reads releases only', () => {
@@ -18,5 +18,15 @@ describe('compat', () => {
     expect(isSupported('0.2.0', range)).toBe(false)
     expect(isSupported('nonsense', range)).toBe(false)
     expect(describeRange(range)).toBe('>=0.1.0 <0.2.0')
+  })
+
+  it('says whether a version outside the range is too old or too new', () => {
+    const range = { min: '0.2.0', below: '0.3.0' }
+    expect(place('0.1.9', range)).toBe('too-old')
+    expect(place('0.2.0', range)).toBe('supported')
+    expect(place('0.2.9', range)).toBe('supported')
+    expect(place('0.3.0', range)).toBe('too-new')
+    expect(place('1.0.0', range)).toBe('too-new')
+    expect(place('0.3.0-alpha', range)).toBeUndefined()
   })
 })

@@ -53,15 +53,15 @@ Windows 11 on x86_64 only (CLAUDE.md).
 |---|---|
 | `cargo xtask gate` | every check, on the working tree: formatting, clippy, the Rust tests, cargo-deny, then the web app's lint, typecheck, tests and both builds. `--e2e` adds the end-to-end specs, as `cargo xtask e2e` runs them. Run it before each commit |
 | `cargo xtask ci` | CI, on this machine ([ADR-0006](docs/adr/0006-local-ci-and-releases.md)): every check and the end-to-end specs, on a fresh clone of the last commit after `npm ci`. Its summary, in `target/ci/runs/`, goes in the pull request |
-| `cargo xtask e2e` | the end-to-end specs: Playwright's, in Edge, against the pinned core and simulator, each started by its ready line with a temporary folder of its own, and stopped after. `cargo xtask fetch` first |
+| `cargo xtask e2e` | the end-to-end specs: Playwright's, in Edge, against the browser build served by the pinned core from a server bundle, as a user runs it, and against the pinned simulator. Each has a temporary folder of its own, and is stopped after. `cargo xtask fetch` first |
 | `cargo xtask dev` | the desktop app on Vite's dev server, against the pinned core |
 | `cargo xtask dev --core ..\tetera2-core` | the same, against a checkout of the core, built first |
 | `cd web; npm run dev` | the browser build on Vite's dev server, at <http://localhost:8390>. Set `VITE_TETERA2_CORE_URL` to a core's URL |
 | `cargo xtask pin core 0.2.0` | pin a core release, download it, check its SHA-256 and update `contracts/core/` |
 | `cargo xtask fetch` | download the pinned releases again |
-| `cargo xtask bundle` | the desktop installer and the server bundle of the working tree, into `dist/` |
+| `cargo xtask bundle` | the desktop installer and the server bundle of the working tree, into `dist/`. `--server` makes the server bundle alone, without `tauri build` |
 | `cargo xtask release v0.1.0` | a release, on this machine: `ci`'s checks on a fresh clone of the tag, then the installer, the server bundle and `SHA256SUMS`, into `dist/v0.1.0/`, for the owner to publish |
 
 ## Status
 
-Milestone 1. `pins.toml` pins tetera2-core 0.2.0 and tetera2-devices 0.1.0: `cargo xtask dev` runs the pinned core, and the end-to-end specs run against it and the simulator. The viewport only opens WebGPU and clears its canvas, until tetera2-render has a release; what it finds is shown in the status panel. That answers ADR-0001's first question: whether WebView2 on this machine has WebGPU.
+Milestone 1. `pins.toml` pins tetera2-core 0.2.0 and tetera2-devices 0.1.0: `cargo xtask dev` runs the pinned core, and the end-to-end specs run the browser build as the core serves it, and the simulator. The server bundle runs with `tetera2-server.exe --listen 127.0.0.1:5000 --web-root web`, from its folder. The viewport only opens WebGPU and clears its canvas, until tetera2-render has a release; what it finds is shown in the status panel. That answers ADR-0001's first question: whether WebView2 on this machine has WebGPU.

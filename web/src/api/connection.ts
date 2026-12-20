@@ -1,4 +1,4 @@
-import { describeRange, isSupported } from './compat'
+import { describeRange, place, type Place } from './compat'
 
 /** Where the core is, as the host gives it. */
 export interface Endpoint {
@@ -13,6 +13,9 @@ export type Connection =
       readonly state: 'incompatible'
       readonly endpoint: Endpoint
       readonly apiVersion: string
+      /** Whether the core's API is older or newer than this UI's. */
+      readonly place: Exclude<Place, 'supported'>
+      /** The versions this UI works with, as people read them. */
       readonly supported: string
     }
   | { readonly state: 'unreachable'; readonly reason: string }
@@ -49,7 +52,20 @@ export async function connect(
   if (typeof version !== 'string') {
     return { state: 'unreachable', reason: 'not a tetera2 core: no API version' }
   }
-  return isSupported(version)
+  const where = place(version)
+  if (where === undefined) {
+    return {
+      state: 'unreachable',
+      reason: `not a tetera2 core: its API version, ${JSON.stringify(version)}, isn't MAJOR.MINOR.PATCH`,
+    }
+  }
+  return where === 'supported'
     ? { state: 'connected', endpoint, apiVersion: version }
-    : { state: 'incompatible', endpoint, apiVersion: version, supported: describeRange() }
+    : {
+        state: 'incompatible',
+        endpoint,
+        apiVersion: version,
+        place: where,
+        supported: describeRange(),
+      }
 }

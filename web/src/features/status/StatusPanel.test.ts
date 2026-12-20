@@ -29,6 +29,28 @@ describe('StatusPanel', () => {
     expect(panel.text()).toContain('2,048 MiB')
   })
 
+  it("names a core's API that's too old or too new, and the versions this app needs", () => {
+    const shown = (apiVersion: string, place: 'too-old' | 'too-new') =>
+      mount(StatusPanel, {
+        props: {
+          hostKind: 'browser',
+          connection: {
+            state: 'incompatible',
+            endpoint,
+            apiVersion,
+            place,
+            supported: '>=0.2.0 <0.3.0',
+          },
+          probe: { state: 'probing' },
+        },
+        global: withStrings(),
+      })
+        .get('[data-testid="core-status"]')
+        .text()
+    expect(shown('0.1.0', 'too-old')).toBe('API 0.1.0 is too old: this app needs >=0.2.0 <0.3.0')
+    expect(shown('0.3.0', 'too-new')).toBe('API 0.3.0 is too new: this app needs >=0.2.0 <0.3.0')
+  })
+
   it('says when there is no core and no WebGPU', () => {
     const panel = mount(StatusPanel, {
       props: {

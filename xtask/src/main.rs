@@ -24,12 +24,12 @@ cargo xtask <command>
                           a step and a summary for the pull request in target/ci/runs/
   dev [--core <path>]     the desktop app with Vite's dev server, against the pinned core,
                           or against a checkout of tetera2-core built from <path>
-  e2e                     the end-to-end specs, against the pinned core and simulator: each
-                          started by its ready line, with a temporary folder, and stopped after
+  e2e                     the end-to-end specs: the server bundle's core serving the browser
+                          build, and the pinned simulator, each with a temporary folder
   fetch                   download the pinned releases (pins.toml) and check their SHA-256
   pin <name> <version>    pin `core` or `devices` to a release, then fetch it
-  bundle                  the desktop installer and the server bundle of the working tree,
-                          into dist/
+  bundle [--server]       the desktop installer and the server bundle of the working tree,
+                          into dist/; --server makes the server bundle alone
   release <tag>           a release on this machine: on a fresh clone of the tag, every
                           check, then the installer, the server bundle and SHA256SUMS, into
                           dist/<tag>/, for the owner to publish
@@ -51,7 +51,8 @@ fn main() -> ExitCode {
         ["e2e"] => e2e::run(&root),
         ["fetch"] => fetch::fetch(&root, None),
         ["pin", name, version] => fetch::pin(&root, name, version),
-        ["bundle"] => bundle::run(&root),
+        ["bundle"] => bundle::run(&root, bundle::Deliverables::Both),
+        ["bundle", "--server"] => bundle::run(&root, bundle::Deliverables::Server),
         // The tag's own xtask, run by `release` in its clone.
         ["release", "--in-clone", out, tag] => release::in_clone(&root, Path::new(out), tag),
         ["release", tag] if !tag.starts_with('-') => release::run(&root, tag),

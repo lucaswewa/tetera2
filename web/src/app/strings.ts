@@ -12,7 +12,8 @@ const en = {
       label: 'Core',
       connecting: 'Connecting…',
       connected: 'Connected, API {version}',
-      incompatible: 'API {version}; this app needs {supported}',
+      tooOld: 'API {version} is too old: this app needs {supported}',
+      tooNew: 'API {version} is too new: this app needs {supported}',
       unreachable: 'Not reachable',
     },
     gpu: {

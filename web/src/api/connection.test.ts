@@ -13,9 +13,24 @@ describe('connect', () => {
     expect((init?.headers as Record<string, string>)['Authorization']).toBe('Bearer abc')
   })
 
-  it('refuses a core of another API', async () => {
-    const connection = await connect({ url: 'http://core' }, answering(Response.json('0.1.0')))
-    expect(connection).toMatchObject({ state: 'incompatible', supported: '>=0.2.0 <0.3.0' })
+  it('refuses a core whose API is too old or too new, and says which', async () => {
+    const old = await connect({ url: 'http://core' }, answering(Response.json('0.1.0')))
+    expect(old).toMatchObject({
+      state: 'incompatible',
+      apiVersion: '0.1.0',
+      place: 'too-old',
+      supported: '>=0.2.0 <0.3.0',
+    })
+    const young = await connect({ url: 'http://core' }, answering(Response.json('0.3.0')))
+    expect(young).toMatchObject({ state: 'incompatible', apiVersion: '0.3.0', place: 'too-new' })
+  })
+
+  it("refuses an API version that isn't one", async () => {
+    const odd = await connect({ url: 'http://core' }, answering(Response.json('0.3.0-alpha')))
+    expect(odd).toEqual({
+      state: 'unreachable',
+      reason: 'not a tetera2 core: its API version, "0.3.0-alpha", isn\'t MAJOR.MINOR.PATCH',
+    })
   })
 
   it('says why there is no core', async () => {
