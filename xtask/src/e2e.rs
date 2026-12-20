@@ -11,12 +11,17 @@
 //!   (ADR-0004): `--managed`, on a port of its own choosing, with its token in the folder. Once
 //!   ready it writes one JSON line on stdout, and it stops when its stdin closes;
 //! - **the desktop app** runs with WebView2's debugging port, and the pinned core as its
-//!   sidecar ([`desktop`]). After the specs its window is closed, and its sidecar must stop.
+//!   sidecar, through a stand-in that asks to be started again when the core ends
+//!   ([`desktop`], [`restarting`]). After the specs its window is closed, and its sidecar must
+//!   stop.
 //!
 //! The specs load the browser build from the core, at `TETERA2_CORE_URL`; reach the desktop
-//! app's window at `TETERA2_DESKTOP_CDP`; and reach the simulator at `TETERA2_SIMULATOR_URL`.
+//! app's window at `TETERA2_DESKTOP_CDP`, its sidecar's tokens in `TETERA2_DESKTOP_TOKENS`, and
+//! its stand-in's hold at `TETERA2_E2E_HOLD`; and reach the simulator at
+//! `TETERA2_SIMULATOR_URL`.
 
 mod desktop;
+pub mod restarting;
 
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -89,6 +94,8 @@ pub fn run(root: &Path) -> Result<(), String> {
         .args(["run", "e2e"])
         .env("TETERA2_CORE_URL", &core.started.url)
         .env("TETERA2_DESKTOP_CDP", &app.cdp)
+        .env("TETERA2_DESKTOP_TOKENS", &app.tokens)
+        .env(restarting::HOLD, &app.hold)
         .env("TETERA2_SIMULATOR_URL", &simulator.started.url);
     let specs = exec::run(&mut specs, "the end-to-end specs");
 

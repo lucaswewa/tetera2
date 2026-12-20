@@ -26,6 +26,8 @@ export const MAY_IMPORT = {
  */
 export const ONLY_IN = {
   'reka-ui': 'ui/',
+  // Only `api/` uses the network; openapi-fetch is its typed client (T1.4).
+  'openapi-fetch': 'api/',
   // The browser build must hold none of Tauri's code (the gate checks it).
   '@tauri-apps/api': 'host/desktop.ts',
   // The renderer, from tetera2-render, once it has a release.

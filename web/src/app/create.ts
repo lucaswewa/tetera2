@@ -15,6 +15,6 @@ export function createTetera2App(host: Host) {
     routes: [{ path: '/', component: () => import('./WorkspaceView.vue') }],
   })
   app.use(createPinia()).use(router).use(createStrings())
-  void useSession().start(host)
+  useSession().start(host)
   return app
 }

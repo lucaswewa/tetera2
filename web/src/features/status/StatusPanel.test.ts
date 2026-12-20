@@ -63,4 +63,16 @@ describe('StatusPanel', () => {
     expect(panel.get('[data-testid="core-status"]').text()).toBe('Not reachable')
     expect(panel.get('[data-testid="gpu-status"]').text()).toBe('Unavailable')
   })
+
+  it('says when a core stops answering', () => {
+    const panel = mount(StatusPanel, {
+      props: {
+        hostKind: 'desktop',
+        connection: { state: 'gone', reason: 'the core stopped, with exit code 1' },
+        probe: { state: 'probing' },
+      },
+      global: withStrings(),
+    })
+    expect(panel.get('[data-testid="core-status"]').text()).toBe('Stopped answering')
+  })
 })

@@ -4,17 +4,17 @@
 //! - the server writes one JSON line on stdout when it is ready, with its port and the path of
 //!   its local token, and nothing else there (its logs go to stderr);
 //! - the server stops when its stdin closes, so the shell holds stdin open for as long as it
-//!   wants the server, and a shell that dies closes it too.
-//!
-//! Exit code 75, "start me again", isn't handled yet: the shell shows the core as gone.
+//!   wants the server, and a shell that dies closes it too;
+//! - exit code 75 asks the shell to start it again, which it does up to [`MAX_RESTARTS`] times
+//!   in [`RESTART_WINDOW`]. Any other exit leaves the core stopped.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc;
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
 
@@ -23,6 +23,16 @@ pub const SERVER: &str = "tetera2-server";
 
 /// How long the server has to say it is ready.
 const READY_WITHIN: Duration = Duration::from_secs(30);
+
+/// The exit code with which the server asks to be started again: `EX_TEMPFAIL` (ADR-0004).
+pub const RESTART: i32 = 75;
+
+/// The most restarts in [`RESTART_WINDOW`]. A core that asks for more is left stopped, so that
+/// one that fails as it starts doesn't start again and again.
+pub const MAX_RESTARTS: usize = 3;
+
+/// The window [`MAX_RESTARTS`] counts restarts in.
+pub const RESTART_WINDOW: Duration = Duration::from_secs(60);
 
 /// Where the page finds the core: what `core_endpoint` gives it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -143,6 +153,14 @@ impl Sidecar {
         Ok((sidecar, endpoint))
     }
 
+    /// The server's exit code, once it has exited; `Err` if that can't be found out.
+    pub fn exited(&mut self) -> Result<Option<Option<i32>>, String> {
+        self.child
+            .try_wait()
+            .map(|status| status.map(|s| s.code()))
+            .map_err(|e| format!("couldn't find out whether the core is running: {e}"))
+    }
+
     /// Says how the server ended, for an error.
     fn ended(&mut self, when: &str) -> String {
         match self.child.wait() {
@@ -164,6 +182,55 @@ impl Drop for Sidecar {
         }
         let _ = self.child.kill();
         let _ = self.child.wait();
+    }
+}
+
+/// What the shell does once its sidecar has exited.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Next {
+    /// Start it again, saying so.
+    Restart(String),
+    /// Leave it stopped: why, as `core_endpoint` tells the page.
+    Stop(String),
+}
+
+/// The restarts the shell made in the last [`RESTART_WINDOW`].
+#[derive(Debug, Default)]
+pub struct Restarts {
+    recent: VecDeque<Instant>,
+}
+
+impl Restarts {
+    /// What to do about a sidecar that exited at `now` with `code`: start it again if it asked
+    /// to, and hasn't been started again [`MAX_RESTARTS`] times in the last [`RESTART_WINDOW`].
+    pub fn after_exit(&mut self, code: Option<i32>, now: Instant) -> Next {
+        if code != Some(RESTART) {
+            return Next::Stop(match code {
+                Some(code) => format!("the core stopped, with exit code {code}"),
+                None => "the core stopped, with no exit code".into(),
+            });
+        }
+        while self
+            .recent
+            .front()
+            .is_some_and(|&then| now.duration_since(then) >= RESTART_WINDOW)
+        {
+            self.recent.pop_front();
+        }
+        if self.recent.len() >= MAX_RESTARTS {
+            return Next::Stop(format!(
+                "the core asked to be started again, but it was started again {MAX_RESTARTS} \
+                 times in the last {} s, so it's left stopped",
+                RESTART_WINDOW.as_secs()
+            ));
+        }
+        self.recent.push_back(now);
+        Next::Restart(format!(
+            "the core asked to be started again, with exit code {RESTART}: restart {} of at most \
+             {MAX_RESTARTS} in {} s",
+            self.recent.len(),
+            RESTART_WINDOW.as_secs()
+        ))
     }
 }
 
@@ -242,6 +309,50 @@ mod tests {
         let ready = parse_ready(&line.replace('\n', " ")).unwrap();
         assert_eq!(ready.port, 53647);
         assert_eq!(ready.token, PathBuf::from(r"C:\data\run\local.token"));
+    }
+
+    #[test]
+    fn an_exit_other_than_75_leaves_the_core_stopped() {
+        let now = Instant::now();
+        let mut restarts = Restarts::default();
+        assert_eq!(
+            restarts.after_exit(Some(1), now),
+            Next::Stop("the core stopped, with exit code 1".into())
+        );
+        assert!(matches!(restarts.after_exit(Some(0), now), Next::Stop(_)));
+        assert!(matches!(restarts.after_exit(None, now), Next::Stop(_)));
+    }
+
+    #[test]
+    fn exit_code_75_starts_the_core_again_three_times_a_minute() {
+        let start = Instant::now();
+        let at = |secs: u64| start + Duration::from_secs(secs);
+        let mut restarts = Restarts::default();
+        for secs in [0, 10, 20] {
+            assert!(
+                matches!(
+                    restarts.after_exit(Some(RESTART), at(secs)),
+                    Next::Restart(_)
+                ),
+                "the restart at {secs} s"
+            );
+        }
+        let Next::Stop(why) = restarts.after_exit(Some(RESTART), at(30)) else {
+            panic!("a fourth restart within a minute");
+        };
+        assert!(
+            why.contains("started again 3 times in the last 60 s"),
+            "{why}"
+        );
+        // A minute after the first, one more is allowed; then the window is full again.
+        assert!(matches!(
+            restarts.after_exit(Some(RESTART), at(60)),
+            Next::Restart(_)
+        ));
+        assert!(matches!(
+            restarts.after_exit(Some(RESTART), at(61)),
+            Next::Stop(_)
+        ));
     }
 
     #[test]
