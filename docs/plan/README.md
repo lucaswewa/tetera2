@@ -48,7 +48,7 @@ Each milestone ends with releases, made bottom-up: the protocol, then the render
 | # | Milestone | Repositories, bottom-up | Done when |
 |---|---|---|---|
 | 0 | **The scaffold** | tetera2 | Done, 2026-12-18. Both builds, the desktop shell, local CI and releases. WebGPU in WebView2 on NVIDIA |
-| 1 | **A core that starts** | devices, core, tetera2 | The installer starts the pinned core as its sidecar; both builds show "Core connected, 0.1.0"; the end-to-end specs run the pinned core and the simulator; tetera2 v0.1.0 is released |
+| 1 | **A core that starts** | devices, core, tetera2 | The installer starts the pinned core as its sidecar; both builds show "Core connected, 0.2.0"; the end-to-end specs run the pinned core and the simulator; tetera2 v0.1.0 is released |
 | 2 | **A mesh on screen** | protocol, core, render, tetera2 | A PLY or STL file is imported by a command, appears in every connected client, orbits on demand in the page, and survives a reconnect without a reload |
 | 3 | **CAD-style interaction** | protocol, render, core, tetera2 | Hover, select, box-select, snap, section, transform and measure on a mesh; the measurement comes from the core in f64; undo and redo per session |
 | 4 | **Big data, streamed** | protocol, core, render, tetera2 | A 2 GB OME-Zarr volume, a large point cloud and an image pyramid load by level of detail, coarse first, over loopback and over 1 GbE |

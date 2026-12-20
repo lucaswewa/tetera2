@@ -1,5 +1,6 @@
 // Vite builds the app, and Vitest tests it (ADR-0005). One app, two builds, chosen by the mode:
 // `browser`, which a remote core serves, and `desktop`, which the Tauri shell loads.
+import process from 'node:process'
 import { fileURLToPath, URL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vitest/config'
@@ -24,6 +25,7 @@ export default defineConfig(({ mode }) => {
     },
     // The desktop shell's devUrl is 8391 (desktop/tauri.conf.json).
     server: { port: host === 'desktop' ? 8391 : 8390, strictPort: true },
+    preview: { proxy: coreProxy(process.env.TETERA2_CORE_URL, process.env.TETERA2_CORE_TOKEN) },
     publicDir: false,
     build: {
       outDir: `dist/${host}`,
@@ -39,3 +41,16 @@ export default defineConfig(({ mode }) => {
     },
   }
 })
+
+/**
+ * The end-to-end specs' core, which `cargo xtask e2e` names: the preview server hands it the
+ * core's routes with its token. So the page finds the core at its own origin, as it does when
+ * the core serves it.
+ */
+function coreProxy(url: string | undefined, token: string | undefined) {
+  if (url === undefined || url === '') return undefined
+  const headers: Record<string, string> = {}
+  if (token !== undefined && token !== '') headers['Authorization'] = `Bearer ${token}`
+  // `changeOrigin` names the core in the Host header, as the core answers only requests that do.
+  return { '/system': { target: url, changeOrigin: true, headers } }
+}

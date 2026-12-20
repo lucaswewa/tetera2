@@ -3,7 +3,7 @@
  * core of different releases meet whenever a browser opens a remote core, so each says which
  * it is and the UI refuses a core it wasn't built for.
  */
-export const SUPPORTED = { min: '0.1.0', below: '0.2.0' } as const
+export const SUPPORTED = { min: '0.2.0', below: '0.3.0' } as const
 
 export interface Range {
   readonly min: string
@@ -32,7 +32,7 @@ export function isSupported(version: string, range: Range = SUPPORTED): boolean 
   return compare(v, min) >= 0 && compare(v, below) < 0
 }
 
-/** The range as people read it: `>=0.1.0 <0.2.0`. */
+/** The range as people read it: `>=0.2.0 <0.3.0`. */
 export function describeRange(range: Range = SUPPORTED): string {
   return `>=${range.min} <${range.below}`
 }

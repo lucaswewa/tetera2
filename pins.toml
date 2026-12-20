@@ -9,10 +9,10 @@
 # The server: the desktop app's sidecar, and the server bundle's. Its release also carries
 # the control plane's contract, copied into contracts/core/.
 repository = "lucaswewa/tetera2-core"
-# No release yet: until there is one, `cargo xtask dev --core ..\tetera2-core` runs a checkout.
-version = "unreleased"
+# `cargo xtask dev --core ..\tetera2-core` runs a checkout in its place.
+version = "0.2.0"
 
 [devices]
 # The simulator, which the end-to-end tests run beside the core.
 repository = "lucaswewa/tetera2-devices"
-version = "unreleased"
+version = "0.1.0"

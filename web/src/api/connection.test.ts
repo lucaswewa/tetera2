@@ -5,17 +5,17 @@ const answering = (response: Response) => vi.fn<typeof fetch>(async () => respon
 
 describe('connect', () => {
   it('asks for the API version with the token', async () => {
-    const fetchFn = answering(Response.json('0.1.3'))
+    const fetchFn = answering(Response.json('0.2.3'))
     const connection = await connect({ url: 'http://127.0.0.1:5000', token: 'abc' }, fetchFn)
-    expect(connection).toMatchObject({ state: 'connected', apiVersion: '0.1.3' })
+    expect(connection).toMatchObject({ state: 'connected', apiVersion: '0.2.3' })
     const [url, init] = fetchFn.mock.calls[0] ?? []
     expect(url).toBe(`http://127.0.0.1:5000${API_VERSION_PATH}`)
     expect((init?.headers as Record<string, string>)['Authorization']).toBe('Bearer abc')
   })
 
   it('refuses a core of another API', async () => {
-    const connection = await connect({ url: 'http://core' }, answering(Response.json('0.2.0')))
-    expect(connection).toMatchObject({ state: 'incompatible', supported: '>=0.1.0 <0.2.0' })
+    const connection = await connect({ url: 'http://core' }, answering(Response.json('0.1.0')))
+    expect(connection).toMatchObject({ state: 'incompatible', supported: '>=0.2.0 <0.3.0' })
   })
 
   it('says why there is no core', async () => {

@@ -1,0 +1,2421 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "tetera2-core",
+    "version": "0.2.0"
+  },
+  "paths": {
+    "/action_invocations": {
+      "get": {
+        "summary": "List All Invocations",
+        "description": "Every invocation the server is keeping, of every action.",
+        "operationId": "list_all_invocations_action_invocations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvocationSummary"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/action_invocations/{id}": {
+      "get": {
+        "summary": "Action Invocation",
+        "description": "One invocation: its status, input, output, log and error.",
+        "operationId": "action_invocation_action_invocations__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invocation"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Invocation ID not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Delete Invocation",
+        "description": "Cancel an invocation (`cancelaction`). The action stops at its next cancellation check.",
+        "operationId": "delete_invocation_action_invocations__id__delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cancel request sent",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "503": {
+            "description": "Invocation may not be cancelled"
+          },
+          "404": {
+            "description": "Invocation ID not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/action_invocations/{id}/output": {
+      "get": {
+        "summary": "Action Invocation Output",
+        "description": "The output of a completed invocation. When the output is a Blob, this is its data.",
+        "operationId": "action_invocation_output_action_invocations__id__output_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Action invocation output",
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "*/*": {}
+            }
+          },
+          "503": {
+            "description": "No result is available for this invocation"
+          },
+          "404": {
+            "description": "Invocation ID not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/blob/{blob_id}": {
+      "get": {
+        "summary": "Download Blob",
+        "description": "A Blob's data, while an invocation or the Thing still holds it.",
+        "operationId": "download_blob_blob__blob_id__get",
+        "parameters": [
+          {
+            "name": "blob_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "*/*": {}
+            }
+          },
+          "404": {
+            "description": "Blob not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/thing_descriptions/": {
+      "get": {
+        "summary": "Thing Descriptions",
+        "description": "The Thing Description of every Thing, by name.",
+        "operationId": "thing_descriptions_thing_descriptions__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "$ref": "#/components/schemas/ThingDescription"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/things/": {
+      "get": {
+        "summary": "Thing Paths",
+        "description": "The URL of every Thing's Thing Description, by name.",
+        "operationId": "thing_paths_things__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/.well-known/wot": {
+      "get": {
+        "summary": "Thing Description Directory",
+        "description": "The TD of this server's Thing Description Directory (W3C WoT Discovery).",
+        "operationId": "well_known_wot__well_known_wot_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/td+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThingDescription"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/directory/things": {
+      "get": {
+        "summary": "Thing Descriptions",
+        "description": "Every Thing's TD, sorted by `id`. With `limit`, a page, with `next` and `canonical` links.",
+        "operationId": "directory_things_directory_things_get",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "description": "How many TDs to skip",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many TDs in a page (at least 1)",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "array",
+                "collection"
+              ],
+              "default": "array"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ThingDescription"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "description": "A ThingCollection"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid query arguments"
+          }
+        }
+      }
+    },
+    "/directory/things/{id}": {
+      "get": {
+        "summary": "Thing Description",
+        "description": "One TD, by its `id`.",
+        "operationId": "directory_thing_directory_things__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "iri-reference"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/td+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThingDescription"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "No TD has this ID"
+          }
+        }
+      }
+    },
+    "/system/api_version": {
+      "get": {
+        "summary": "The version of the core's API, such as \"0.1.0\". It changes only when the API does.",
+        "description": "## The version of the core's API, such as \"0.1.0\". It changes only when the API does.\n\nThe version of the core's API, such as \"0.1.0\". It changes only when the API does.",
+        "operationId": "get_property_system_api_version_get",
+        "responses": {
+          "200": {
+            "description": "Value of api_version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/system_api_version_value"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/system/properties": {
+      "get": {
+        "summary": "Read All Properties",
+        "description": "Every property of `system` (`readallproperties`), or their changes (`observeallproperties`).",
+        "operationId": "read_all_properties_system_properties_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Each property's value, by name."
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "Server-sent events: each observable property's new values, as events named after it. Ask for them with `Accept: text/event-stream`."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/system/": {
+      "get": {
+        "summary": "Thing Description",
+        "description": "The W3C Thing Description of `system`: its properties, actions and events, and how to use them.",
+        "operationId": "things_system_system__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThingDescription"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/document/add_entity": {
+      "get": {
+        "summary": "All invocations of add_entity.",
+        "description": "List all the invocations of add_entity that the server is keeping, with their times and links.",
+        "operationId": "list_invocations_document_add_entity_get",
+        "responses": {
+          "200": {
+            "description": "A list of every invocation of add_entity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvocationSummary"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Add an entity.",
+        "description": "## Add an entity.\n\nThe document gives it its id, which the output carries. It has no data.\n\n## Important note\n\nThis `POST` request starts an action: the server may carry on after answering. The answer is always a 201 with the invocation, whose `href` can be polled to follow it, and whose `output` link gives the result when it has completed.",
+        "operationId": "start_action_document_add_entity_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/document_add_entity_input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Action has been invoked (and may still be running).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/document_add_entity_invocation"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Action completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/document_add_entity_output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/document/import": {
+      "get": {
+        "summary": "All invocations of import.",
+        "description": "List all the invocations of import that the server is keeping, with their times and links.",
+        "operationId": "list_invocations_document_import_get",
+        "responses": {
+          "200": {
+            "description": "A list of every invocation of import.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvocationSummary"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Import a file this session uploaded: a mesh, PLY, STL or OBJ, becomes a `mesh` entity.",
+        "description": "## Import a file this session uploaded: a mesh, PLY, STL or OBJ, becomes a `mesh` entity.\n\nIt's a job: the output is the job's id, and the version its start made. Its finish is a\nchange of its own: `completed`, with the entity it added, or `error`, with why, such as a\nfile that isn't of its format, which changes nothing else. The entity's data names its\nmesh, `{\"mesh\": \"…\"}`, whose clusters the renderer fetches, and its transform puts the\nmesh where the file has it.\n\n## Important note\n\nThis `POST` request starts an action: the server may carry on after answering. The answer is always a 201 with the invocation, whose `href` can be polled to follow it, and whose `output` link gives the result when it has completed.",
+        "operationId": "start_action_document_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/document_import_input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Action has been invoked (and may still be running).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/document_import_invocation"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Action completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/document_import_output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/document/remove_entity": {
+      "get": {
+        "summary": "All invocations of remove_entity.",
+        "description": "List all the invocations of remove_entity that the server is keeping, with their times and links.",
+        "operationId": "list_invocations_document_remove_entity_get",
+        "responses": {
+          "200": {
+            "description": "A list of every invocation of remove_entity.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvocationSummary"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Remove an entity.",
+        "description": "## Remove an entity.\n\nRemove an entity.\n\n## Important note\n\nThis `POST` request starts an action: the server may carry on after answering. The answer is always a 201 with the invocation, whose `href` can be polled to follow it, and whose `output` link gives the result when it has completed.",
+        "operationId": "start_action_document_remove_entity_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/document_remove_entity_input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Action has been invoked (and may still be running).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/document_remove_entity_invocation"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Action completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/document_remove_entity_output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/document/set_material": {
+      "get": {
+        "summary": "All invocations of set_material.",
+        "description": "List all the invocations of set_material that the server is keeping, with their times and links.",
+        "operationId": "list_invocations_document_set_material_get",
+        "responses": {
+          "200": {
+            "description": "A list of every invocation of set_material.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvocationSummary"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Change how an entity looks: set its material.",
+        "description": "## Change how an entity looks: set its material.\n\nChange how an entity looks: set its material.\n\n## Important note\n\nThis `POST` request starts an action: the server may carry on after answering. The answer is always a 201 with the invocation, whose `href` can be polled to follow it, and whose `output` link gives the result when it has completed.",
+        "operationId": "start_action_document_set_material_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/document_set_material_input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Action has been invoked (and may still be running).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/document_set_material_invocation"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Action completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/document_set_material_output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/document/set_transform": {
+      "get": {
+        "summary": "All invocations of set_transform.",
+        "description": "List all the invocations of set_transform that the server is keeping, with their times and links.",
+        "operationId": "list_invocations_document_set_transform_get",
+        "responses": {
+          "200": {
+            "description": "A list of every invocation of set_transform.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InvocationSummary"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Move an entity: set its transform.",
+        "description": "## Move an entity: set its transform.\n\nMove an entity: set its transform.\n\n## Important note\n\nThis `POST` request starts an action: the server may carry on after answering. The answer is always a 201 with the invocation, whose `href` can be polled to follow it, and whose `output` link gives the result when it has completed.",
+        "operationId": "start_action_document_set_transform_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/document_set_transform_input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Action has been invoked (and may still be running).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/document_set_transform_invocation"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Action completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/document_set_transform_output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/document/actions": {
+      "get": {
+        "summary": "Query All Actions",
+        "description": "The invocations of each action of `document`, newest first (`queryallactions`).",
+        "operationId": "query_all_actions_document_actions_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/InvocationSummary"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/document/": {
+      "get": {
+        "summary": "Thing Description",
+        "description": "The W3C Thing Description of `document`: its properties, actions and events, and how to use them.",
+        "operationId": "things_document_document__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThingDescription"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/jobs/running": {
+      "get": {
+        "summary": "The jobs running.",
+        "description": "## The jobs running.\n\nAt the document's latest version, by id. A client that follows the document has them from its snapshot and its changes.",
+        "operationId": "get_property_jobs_running_get",
+        "responses": {
+          "200": {
+            "description": "Value of running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/jobs_running_value"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/jobs/properties": {
+      "get": {
+        "summary": "Read All Properties",
+        "description": "Every property of `jobs` (`readallproperties`), or their changes (`observeallproperties`).",
+        "operationId": "read_all_properties_jobs_properties_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Each property's value, by name."
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string",
+                  "description": "Server-sent events: each observable property's new values, as events named after it. Ask for them with `Accept: text/event-stream`."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/jobs/": {
+      "get": {
+        "summary": "Thing Description",
+        "description": "The W3C Thing Description of `jobs`: its properties, actions and events, and how to use them.",
+        "operationId": "things_jobs_jobs__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThingDescription"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/subscription/socket": {
+      "get": {
+        "summary": "Socket",
+        "description": "Follow the document, or the scene, as it changes: a WebSocket, whose messages are tetera2-protocol's subscription, in JSON. The token goes in the upgrade request's `Authorization` header or, from a browser, in the first message, `{\"authorization\": \"Bearer …\"}`. Then send one `subscribe`.",
+        "operationId": "socket_subscription_socket_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/subscription/": {
+      "get": {
+        "summary": "Thing Description",
+        "description": "The W3C Thing Description of `subscription`: its properties, actions and events, and how to use them.",
+        "operationId": "things_subscription_subscription__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThingDescription"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/content/socket": {
+      "get": {
+        "summary": "Socket",
+        "description": "Fetch content by its handle: a WebSocket of tetera2-protocol's binary frames, on which a client sends requests and cancellations and is answered the highest priority first. The token goes in the upgrade request's `Authorization` header or, from a browser, in the first message, `{\"authorization\": \"Bearer …\"}`.",
+        "operationId": "socket_content_socket_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/content/upload": {
+      "post": {
+        "summary": "Upload",
+        "description": "Put a file into the core as content: the body is its bytes, up to 1 GiB, and the answer its handle, `{\"handle\": \"…\"}`. Nothing else changes: no document refers to it, so no session may read it. It's this session's: a command of its own, such as `import`, commits what it makes of it.",
+        "operationId": "upload_content_upload_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not authenticated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/content/": {
+      "get": {
+        "summary": "Thing Description",
+        "description": "The W3C Thing Description of `content`: its properties, actions and events, and how to use them.",
+        "operationId": "things_content_content__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThingDescription"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "InvocationStatus": {
+        "type": "string",
+        "enum": [
+          "pending",
+          "running",
+          "completed",
+          "cancelled",
+          "error"
+        ],
+        "description": "Where an invocation is in its life."
+      },
+      "InvocationSummary": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/InvocationStatus"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri"
+          },
+          "timeStarted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeRequested": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeCompleted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkElement"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "action",
+          "href",
+          "timeStarted",
+          "timeRequested",
+          "timeCompleted"
+        ],
+        "description": "An invocation, as lists show it."
+      },
+      "Invocation": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/InvocationStatus"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri"
+          },
+          "timeStarted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeRequested": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeCompleted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkElement"
+            }
+          },
+          "input": {},
+          "output": {
+            "oneOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "log": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogRecordModel"
+            }
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProblemDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "action",
+          "href",
+          "timeStarted",
+          "timeRequested",
+          "timeCompleted",
+          "input",
+          "log"
+        ]
+      },
+      "LinkElement": {
+        "type": "object",
+        "properties": {
+          "href": {
+            "type": "string"
+          },
+          "type": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rel": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "anchor": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "href"
+        ],
+        "additionalProperties": true,
+        "description": "A link: see https://www.w3.org/TR/wot-thing-description11/#link."
+      },
+      "LogRecordModel": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "levelname": {
+            "type": "string"
+          },
+          "levelno": {
+            "type": "integer"
+          },
+          "lineno": {
+            "type": "integer"
+          },
+          "filename": {
+            "type": "string"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "exception_type": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "traceback": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "levelname",
+          "levelno",
+          "lineno",
+          "filename",
+          "created"
+        ],
+        "description": "A message logged during an invocation."
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "instance": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": true,
+        "description": "What went wrong in an invocation (RFC 9457 problem details)."
+      },
+      "HTTPValidationError": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "loc": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            }
+          },
+          "msg": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "input": {},
+          "ctx": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ]
+      },
+      "ThingDescription": {
+        "type": "object",
+        "description": "A W3C Web of Things Thing Description (TD 1.1).",
+        "externalDocs": {
+          "url": "https://www.w3.org/TR/wot-thing-description11/"
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "invalid-params": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "in": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": true,
+        "description": "Problem details (RFC 9457). The framework's types are documented at https://github.com/lucaswewa/teta-wot/blob/main/docs/problems.md."
+      },
+      "system_api_version_value": {
+        "type": "string"
+      },
+      "document_add_entity_input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "description": "The command's key, such as a UUID: its id, from 1 to 128 characters. Sent again with the same key, the command is applied once, and answered as it was the first time.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "base": {
+            "description": "The version of the document the command was based on: the version of the last change the client applied, or 0.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "kind": {
+            "description": "What it is, such as `mesh`: any text.",
+            "type": "string"
+          },
+          "transform": {
+            "description": "Where the entity is: a 4 × 4 matrix, column by column.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 16,
+            "minItems": 16
+          },
+          "material": {
+            "description": "How the entity looks.",
+            "type": "object",
+            "properties": {
+              "color": {
+                "description": "Red, green and blue, in sRGB, each from 0 to 1.",
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "maxItems": 3,
+                "minItems": 3
+              },
+              "opacity": {
+                "description": "From 0, transparent, to 1, opaque.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "color",
+              "opacity"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "key",
+          "base",
+          "kind",
+          "transform",
+          "material"
+        ],
+        "additionalProperties": false
+      },
+      "document_add_entity_output": {
+        "description": "The acknowledgement of `add_entity`: the version it made, and the entity's id.",
+        "type": "object",
+        "properties": {
+          "version": {
+            "description": "The version of the document the command made: the command is done once the client has\napplied the change with this version.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "id": {
+            "description": "The id the document gave the entity.",
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "version",
+          "id"
+        ]
+      },
+      "document_add_entity_invocation": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/InvocationStatus"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri"
+          },
+          "timeStarted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeRequested": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeCompleted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkElement"
+            }
+          },
+          "input": {
+            "$ref": "#/components/schemas/document_add_entity_input"
+          },
+          "output": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/document_add_entity_output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "log": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogRecordModel"
+            }
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProblemDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "action",
+          "href",
+          "timeStarted",
+          "timeRequested",
+          "timeCompleted",
+          "input",
+          "log"
+        ]
+      },
+      "document_import_input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "description": "The command's key, such as a UUID: its id, from 1 to 128 characters. Sent again with the same key, the command is applied once, and answered as it was the first time.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "base": {
+            "description": "The version of the document the command was based on: the version of the last change the client applied, or 0.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "upload": {
+            "description": "The file's handle, as `POST /content/upload` answered it: 64 lowercase hex digits. The file must be this session's upload, since the core started.",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "format": {
+            "description": "The file's format: PLY, ASCII or binary; STL, binary or ASCII; or Wavefront's OBJ.",
+            "enum": [
+              "ply",
+              "stl",
+              "obj"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "base",
+          "upload",
+          "format"
+        ],
+        "additionalProperties": false
+      },
+      "document_import_output": {
+        "description": "The acknowledgement of a command that starts a job: the version its start made, and the job's\nid.",
+        "type": "object",
+        "properties": {
+          "version": {
+            "description": "The version of the document the job's start made: the command is done once the client has\napplied the change with this version. The job's finish is a change after it.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "job": {
+            "description": "The job's id, which the changes of its start and its finish carry.",
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "version",
+          "job"
+        ]
+      },
+      "document_import_invocation": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/InvocationStatus"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri"
+          },
+          "timeStarted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeRequested": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeCompleted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkElement"
+            }
+          },
+          "input": {
+            "$ref": "#/components/schemas/document_import_input"
+          },
+          "output": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/document_import_output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "log": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogRecordModel"
+            }
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProblemDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "action",
+          "href",
+          "timeStarted",
+          "timeRequested",
+          "timeCompleted",
+          "input",
+          "log"
+        ]
+      },
+      "document_remove_entity_input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "description": "The command's key, such as a UUID: its id, from 1 to 128 characters. Sent again with the same key, the command is applied once, and answered as it was the first time.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "base": {
+            "description": "The version of the document the command was based on: the version of the last change the client applied, or 0.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "id": {
+            "description": "The entity's id, as the document gave it.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "key",
+          "base",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "document_remove_entity_output": {
+        "description": "A command's acknowledgement: the version of the document it made.",
+        "type": "object",
+        "properties": {
+          "version": {
+            "description": "The version of the document the command made: the command is done once the client has\napplied the change with this version.",
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "document_remove_entity_invocation": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/InvocationStatus"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri"
+          },
+          "timeStarted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeRequested": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeCompleted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkElement"
+            }
+          },
+          "input": {
+            "$ref": "#/components/schemas/document_remove_entity_input"
+          },
+          "output": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/document_remove_entity_output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "log": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogRecordModel"
+            }
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProblemDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "action",
+          "href",
+          "timeStarted",
+          "timeRequested",
+          "timeCompleted",
+          "input",
+          "log"
+        ]
+      },
+      "document_set_material_input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "description": "The command's key, such as a UUID: its id, from 1 to 128 characters. Sent again with the same key, the command is applied once, and answered as it was the first time.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "base": {
+            "description": "The version of the document the command was based on: the version of the last change the client applied, or 0.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "id": {
+            "description": "The entity's id, as the document gave it.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "material": {
+            "description": "How the entity looks.",
+            "type": "object",
+            "properties": {
+              "color": {
+                "description": "Red, green and blue, in sRGB, each from 0 to 1.",
+                "type": "array",
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "maxItems": 3,
+                "minItems": 3
+              },
+              "opacity": {
+                "description": "From 0, transparent, to 1, opaque.",
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "color",
+              "opacity"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "key",
+          "base",
+          "id",
+          "material"
+        ],
+        "additionalProperties": false
+      },
+      "document_set_material_output": {
+        "description": "A command's acknowledgement: the version of the document it made.",
+        "type": "object",
+        "properties": {
+          "version": {
+            "description": "The version of the document the command made: the command is done once the client has\napplied the change with this version.",
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "document_set_material_invocation": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/InvocationStatus"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri"
+          },
+          "timeStarted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeRequested": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeCompleted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkElement"
+            }
+          },
+          "input": {
+            "$ref": "#/components/schemas/document_set_material_input"
+          },
+          "output": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/document_set_material_output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "log": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogRecordModel"
+            }
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProblemDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "action",
+          "href",
+          "timeStarted",
+          "timeRequested",
+          "timeCompleted",
+          "input",
+          "log"
+        ]
+      },
+      "document_set_transform_input": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "description": "The command's key, such as a UUID: its id, from 1 to 128 characters. Sent again with the same key, the command is applied once, and answered as it was the first time.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "base": {
+            "description": "The version of the document the command was based on: the version of the last change the client applied, or 0.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "id": {
+            "description": "The entity's id, as the document gave it.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "transform": {
+            "description": "Where the entity is: a 4 × 4 matrix, column by column.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 16,
+            "minItems": 16
+          }
+        },
+        "required": [
+          "key",
+          "base",
+          "id",
+          "transform"
+        ],
+        "additionalProperties": false
+      },
+      "document_set_transform_output": {
+        "description": "A command's acknowledgement: the version of the document it made.",
+        "type": "object",
+        "properties": {
+          "version": {
+            "description": "The version of the document the command made: the command is done once the client has\napplied the change with this version.",
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "document_set_transform_invocation": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/InvocationStatus"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "href": {
+            "type": "string",
+            "format": "uri"
+          },
+          "timeStarted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeRequested": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timeCompleted": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinkElement"
+            }
+          },
+          "input": {
+            "$ref": "#/components/schemas/document_set_transform_input"
+          },
+          "output": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/document_set_transform_output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "log": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogRecordModel"
+            }
+          },
+          "error": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ProblemDetails"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "id",
+          "action",
+          "href",
+          "timeStarted",
+          "timeRequested",
+          "timeCompleted",
+          "input",
+          "log"
+        ]
+      },
+      "jobs_running_value": {
+        "type": "array",
+        "items": {
+          "description": "A job running.",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Its id, from 1.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "session": {
+              "description": "The session whose command started it.",
+              "type": "string"
+            },
+            "command": {
+              "description": "The command's key, which the job's changes carry.",
+              "type": "string"
+            },
+            "started": {
+              "description": "The version of the document its start made.",
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "id",
+            "session",
+            "command",
+            "started"
+          ]
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@
 mod bundle;
 mod ci;
 mod dev;
+mod e2e;
 mod exec;
 mod fetch;
 mod gate;
@@ -23,6 +24,8 @@ cargo xtask <command>
                           a step and a summary for the pull request in target/ci/runs/
   dev [--core <path>]     the desktop app with Vite's dev server, against the pinned core,
                           or against a checkout of tetera2-core built from <path>
+  e2e                     the end-to-end specs, against the pinned core and simulator: each
+                          started by its ready line, with a temporary folder, and stopped after
   fetch                   download the pinned releases (pins.toml) and check their SHA-256
   pin <name> <version>    pin `core` or `devices` to a release, then fetch it
   bundle                  the desktop installer and the server bundle of the working tree,
@@ -45,6 +48,7 @@ fn main() -> ExitCode {
         ["ci", commit] if !commit.starts_with('-') => ci::run(&root, Some(commit)),
         ["dev"] => dev::run(&root, None),
         ["dev", "--core", path] => dev::run(&root, Some(PathBuf::from(path))),
+        ["e2e"] => e2e::run(&root),
         ["fetch"] => fetch::fetch(&root, None),
         ["pin", name, version] => fetch::pin(&root, name, version),
         ["bundle"] => bundle::run(&root),
